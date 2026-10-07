@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="OOP_remake/OOP_remake.vcxproj" Id="bb48c500-2da5-4b9a-89a5-54d1524efe06" />
+</Solution>

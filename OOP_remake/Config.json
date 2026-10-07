@@ -1,0 +1,52 @@
+﻿
+{
+  "field": {
+    "width": 30,
+    "height": 14,
+    "limits": { "minWidth": 7, "maxWidth": 50, "minHeight": 7, "maxHeight": 50 },
+    "generation": { "wallPercent": 20, "hardPercent": [10, 5, 5], "seed": null }
+  },
+  "spawn": {
+    "seed": null,
+    "player": { "rank": 1, "statsProfile": "player" },
+    "allies": { "count": 5, "rank": 1, "statsProfile": "default" },
+    "enemies": { "count": 6, "rank": 1, "statsProfile": "default" }
+  },
+  "factory": {
+    "seed": null,
+    "alliesCount": 1,
+    "enemiesCount": 1,
+    "health": 100,
+    "ticksToSpawn": 5,
+    "size": 2,
+    "robotRank": 1,
+    "statsProfile": "default"
+  },
+  "robots": {
+    "statsProfiles": {
+      "default": [
+        { "rank": 1, "maxHealth": 20, "maxEnergy": 50, "attack": 10, "speed": 1, "experienceToNextRank": 100 },
+        { "rank": 2, "maxHealth": 30, "maxEnergy": 60, "attack": 15, "speed": 2, "experienceToNextRank": 150 },
+        { "rank": 3, "maxHealth": 40, "maxEnergy": 70, "attack": 20, "speed": 2, "experienceToNextRank": 200 },
+        { "rank": 4, "maxHealth": 50, "maxEnergy": 85, "attack": 25, "speed": 3, "experienceToNextRank": 300 },
+        { "rank": 5, "maxHealth": 60, "maxEnergy": 100, "attack": 30, "speed": 3, "experienceToNextRank": 0 }
+      ],
+      "player": [
+        { "rank": 1, "maxHealth": 50, "maxEnergy": 50, "attack": 10, "speed": 1, "experienceToNextRank": 100 },
+        { "rank": 2, "maxHealth": 60, "maxEnergy": 60, "attack": 15, "speed": 2, "experienceToNextRank": 150 },
+        { "rank": 3, "maxHealth": 75, "maxEnergy": 70, "attack": 20, "speed": 2, "experienceToNextRank": 200 },
+        { "rank": 4, "maxHealth": 90, "maxEnergy": 85, "attack": 25, "speed": 3, "experienceToNextRank": 300 },
+        { "rank": 5, "maxHealth": 100, "maxEnergy": 100, "attack": 30, "speed": 3, "experienceToNextRank": 0 }
+      ]
+    }
+  },
+  "game": {
+    "computerSeed": null,
+    "energyPerTurn": 5,
+    "experiencePerKill": 100,
+    "turnDelayMs": 100
+  },
+  "player": {
+    "visionDistance":  5
+  }
+}
