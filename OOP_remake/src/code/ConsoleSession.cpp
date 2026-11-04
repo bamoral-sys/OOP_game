@@ -1,4 +1,5 @@
 #include "../headers/ConsoleSession.h"
+#include "../headers/ConsoleColors.h"
 #include <curses.h>
 #include <stdexcept>
 
@@ -10,4 +11,20 @@ ConsoleSession::ConsoleSession() {
     noecho();
     keypad(stdscr, TRUE);
     curs_set(0);
+    if (has_colors() && start_color() != ERR) {
+        short gray = COLOR_WHITE;
+        short brown = COLOR_YELLOW;
+        short darkBrown = COLOR_YELLOW;
+        if (can_change_color() && COLORS > 10) {
+            if (init_color(8, 550, 550, 550) != ERR) gray = 8;
+            if (init_color(9, 650, 350, 150) != ERR) brown = 9;
+            if (init_color(10, 350, 180, 80) != ERR) darkBrown = 10;
+        }
+        init_pair(ConsoleColors::Enemy, COLOR_RED, COLOR_BLACK);
+        init_pair(ConsoleColors::Ally, COLOR_BLUE, COLOR_BLACK);
+        init_pair(ConsoleColors::Easy, gray, COLOR_BLACK);
+        init_pair(ConsoleColors::Degree1, COLOR_GREEN, COLOR_BLACK);
+        init_pair(ConsoleColors::Degree2, brown, COLOR_BLACK);
+        init_pair(ConsoleColors::Degree3, darkBrown, COLOR_BLACK);
+    }
 }

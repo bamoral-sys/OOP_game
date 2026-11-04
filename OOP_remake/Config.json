@@ -1,9 +1,9 @@
 ﻿
 {
   "field": {
-    "width": 30,
-    "height": 14,
-    "limits": { "minWidth": 7, "maxWidth": 50, "minHeight": 7, "maxHeight": 50 },
+    "width": 90,
+    "height": 23,
+    "limits": { "minWidth": 7, "maxWidth": 90, "minHeight": 7, "maxHeight": 50 },
     "generation": { "wallPercent": 20, "hardPercent": [10, 5, 5], "seed": null }
   },
   "spawn": {

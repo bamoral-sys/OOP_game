@@ -1,4 +1,5 @@
 #include "../headers/ConsoleRenderer.h"
+#include "../headers/ConsoleColors.h"
 #include <curses.h>
 #include <algorithm>
 
@@ -33,7 +34,8 @@ void ConsoleRenderer::render(const Game& game, ActionResult lastAction) const {
 	for (int y = 0; y < field.height(); ++y) {
 		for (int x = 0; x < field.width(); ++x) {
 			const Position position(x, y);
-			mvaddch(y + 2, x, cellSymbol(state, position));
+			const auto color = has_colors() ? COLOR_PAIR(cellColor(state, position)) : A_NORMAL;
+			mvaddch(y + 2, x, static_cast<chtype>(cellSymbol(state, position)) | color);
 		}
 	}
 	const int row = field.height() + 2;
@@ -46,6 +48,26 @@ void ConsoleRenderer::render(const Game& game, ActionResult lastAction) const {
 		mvaddstr(row + 3, 0, "DEFEAT. Press any key to close.");
 	}
 	refresh();
+}
+
+short ConsoleRenderer::cellColor(const GameState& state, Position position) const {
+	if (!state.isVisibleToPlayer(position)) {
+		return ConsoleColors::Neutral;
+	}
+	const auto& player = state.robot(state.playerId());
+	if (const auto id = state.robotAt(position)) {
+		return player.isEnemyOf(state.robot(*id)) ? ConsoleColors::Enemy : ConsoleColors::Ally;
+	}
+	if (const auto factory = state.factoryAt(position)) {
+		return state.factory(*factory).team() != player.team() ? ConsoleColors::Enemy : ConsoleColors::Ally;
+	}
+	switch (state.field().cellAt(position).type()) {
+	case CellType::Empty: return ConsoleColors::Easy;
+	case CellType::Hard: return ConsoleColors::Degree1;
+	case CellType::Harder: return ConsoleColors::Degree2;
+	case CellType::Hardest: return ConsoleColors::Degree3;
+	default: return ConsoleColors::Neutral;
+	}
 }
 
 char ConsoleRenderer::cellSymbol(

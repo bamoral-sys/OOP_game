@@ -35,6 +35,7 @@
     <ClCompile Include="src\code\Robot.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\headers\ConsoleColors.h" />
     <ClInclude Include="src\headers\ConsoleSession.h" />
     <ClInclude Include="src\headers\Factory.h" />
     <ClInclude Include="src\headers\LevelBuilder.h" />
