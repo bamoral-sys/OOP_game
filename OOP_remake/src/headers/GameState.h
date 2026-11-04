@@ -4,7 +4,7 @@
 #include "GameTypes.h"
 #include "Robot.h"
 #include "Field.h"
-#include "../../Factory.h"
+#include "Factory.h"
 #include <optional>
 #include <map>
 #include <utility>

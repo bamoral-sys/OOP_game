@@ -1,10 +1,10 @@
 #ifndef OOP_FACTORY_H
 #define OOP_FACTORY_H
 
-#include "src/headers/Robot.h"
-#include "src/headers/Position.h"
-#include "src/headers/GameTypes.h"
-#include "src/headers/Config.h"
+#include "Robot.h"
+#include "Position.h"
+#include "GameTypes.h"
+#include "Config.h"
 class GameState;
 
 class Factory {

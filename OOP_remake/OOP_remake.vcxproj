@@ -20,8 +20,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\code\ConsoleSession.cpp" />
+    <ClCompile Include="src\code\Factory.cpp" />
     <ClCompile Include="src\code\LevelBuilder.cpp" />
-    <ClCompile Include="Factory.cpp" />
     <ClCompile Include="src\code\Config.cpp" />
     <ClCompile Include="src\code\Application.cpp" />
     <ClCompile Include="src\code\Cell.cpp" />
@@ -36,12 +36,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\headers\ConsoleSession.h" />
+    <ClInclude Include="src\headers\Factory.h" />
     <ClInclude Include="src\headers\LevelBuilder.h" />
-    <ClInclude Include="Factory.h" />
     <ClInclude Include="src\headers\Config.h" />
     <ClInclude Include="src\headers\Application.h" />
     <ClInclude Include="src\headers\Cell.h" />
-    <ClInclude Include="src\headers\CellTypes.h" />
     <ClInclude Include="src\headers\ConsoleInput.h" />
     <ClInclude Include="src\headers\ConsoleRenderer.h" />
     <ClInclude Include="src\headers\Field.h" />

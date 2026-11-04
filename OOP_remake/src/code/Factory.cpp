@@ -1,5 +1,5 @@
-#include "Factory.h"
-#include "src/headers/GameState.h"
+#include "../headers/Factory.h"
+#include "../headers/GameState.h"
 #include <algorithm>
 #include <random>
 #include <stdexcept>
