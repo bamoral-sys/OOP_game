@@ -35,6 +35,7 @@ Robot::Robot(Team team, int rank,
 	energy_ = maxEnergy_;
 	experience_ = 0;
 
+
 }
 
 void Robot::set_team(Team team) {
@@ -165,4 +166,28 @@ InteractionResult Robot::interactWith(Robot& other) {
 		return InteractionResult::Attacked;
 	}
 	return InteractionResult::TargetDestroyed;
+}
+
+void Robot::addAbility(std::unique_ptr<IAbility> ability) {
+	if (ability == nullptr) {
+		return;
+	}
+	for (const auto& existing : abilities_) {
+		if (existing->type() == ability->type()) {
+			return;
+		}
+	}
+	abilities_.push_back(std::move(ability));
+}
+
+AbilityResult Robot::useAbility(std::size_t index,
+	GameState& state,
+	RobotId actor,
+	std::optional<Position> target) {
+
+	if (index >= abilities_.size()) {
+		return AbilityResult::InvalidIndex;
+	}
+
+	return abilities_[index]->use(state, actor, target);
 }

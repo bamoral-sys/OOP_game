@@ -6,7 +6,6 @@
 
 #include <vector>
 
-
 class Robot {
 public:
 	Robot(Team team, int rank, const std::vector<RankStats>& stats,
@@ -47,7 +46,6 @@ private:
 	void set_max_energy(int maxEnergy);
 	void set_experience_to_next(int experienceToNext);
 	void set_attack(int attack);
-
 	int visionDistance_;
 	int howLongStands_ = 0;
 	Team team_;

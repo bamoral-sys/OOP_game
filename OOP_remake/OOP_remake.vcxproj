@@ -38,6 +38,7 @@
     <ClInclude Include="src\headers\ConsoleColors.h" />
     <ClInclude Include="src\headers\ConsoleSession.h" />
     <ClInclude Include="src\headers\Factory.h" />
+    <ClInclude Include="src\headers\IAbility.h" />
     <ClInclude Include="src\headers\LevelBuilder.h" />
     <ClInclude Include="src\headers\Config.h" />
     <ClInclude Include="src\headers\Application.h" />

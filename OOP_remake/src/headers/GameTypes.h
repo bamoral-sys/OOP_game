@@ -80,4 +80,12 @@ enum class FactoryActionResult {
 	NoEffect
 };
 
+enum class StatusTypes
+{
+	Fire,
+	Slow,
+	Overload,
+	Shield
+};
+
 #endif // !OOP_GAMETYPES_H
