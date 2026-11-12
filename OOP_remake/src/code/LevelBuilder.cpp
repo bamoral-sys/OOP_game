@@ -9,9 +9,10 @@
 GameState LevelBuilder::build(const Config& config) const {
 	const auto& settings = config.getField();
 	Field field(settings);
-	field.generateMap(settings.field_wall_percent, settings.field_hard_percent, Config::resolveSeed(settings.seed));
+	const auto fieldSeed = Config::resolveSeed(settings.seed);
+	field.generateMap(settings.field_wall_percent, settings.field_hard_percent, fieldSeed);
 
-	GameState state(std::move(field), config.getGame().exp_per_kill);
+	GameState state(std::move(field), config.getGame().exp_per_kill, fieldSeed);
 	
 	spawnFactories(state, config);
 	spawnRobots(state, config);
@@ -66,7 +67,10 @@ void LevelBuilder::spawnRobots(GameState& state, const Config& config) const {
 	}
 
 	for (int count = 0; count < spawn.hostile_count; ++count) {
-		state.createRobot(Team::Enemies, spawn.hostile_rank,
+		const RobotId id = state.createRobot(Team::Enemies, spawn.hostile_rank,
 			config.getStats(spawn.hostile_stats), positions[index++]);
+		const auto type = std::bernoulli_distribution{}(generator)
+			? AbilityType::Heal : AbilityType::Teleport;
+		state.robot(id).addAbility(makeAbility(type, config.getAbilities()));
 	}
 }

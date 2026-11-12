@@ -46,7 +46,8 @@ enum class ActionResult {
 	InvalidRobot,
 	NoEffect,
 	GameFinished,
-	Tried
+	Tried,
+	Slowed
 };
 
 enum class GameStatus {
@@ -59,7 +60,8 @@ enum class GameStatus {
 inline bool consumesTurn(ActionResult result) {
 	return result == ActionResult::Moved || result == ActionResult::Attacked
 		|| result == ActionResult::Healed || result == ActionResult::TargetDestroyed
-		|| result == ActionResult::Waited || result == ActionResult::Tried;
+		|| result == ActionResult::Waited || result == ActionResult::Tried
+		|| result == ActionResult::Slowed;
 }
 
 enum class CellType {
@@ -85,7 +87,8 @@ enum class StatusTypes
 	Fire,
 	Slow,
 	Overload,
-	Shield
+	Shield,
+	ItemDrop
 };
 
 #endif // !OOP_GAMETYPES_H

@@ -20,6 +20,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\code\ConsoleSession.cpp" />
+    <ClCompile Include="src\code\Abilities.cpp" />
+    <ClCompile Include="src\code\Statuses.cpp" />
+    <ClCompile Include="src\code\Inventory.cpp" />
+    <ClCompile Include="src\code\ConsoleUi.cpp" />
     <ClCompile Include="src\code\Factory.cpp" />
     <ClCompile Include="src\code\LevelBuilder.cpp" />
     <ClCompile Include="src\code\Config.cpp" />
@@ -39,6 +43,10 @@
     <ClInclude Include="src\headers\ConsoleSession.h" />
     <ClInclude Include="src\headers\Factory.h" />
     <ClInclude Include="src\headers\IAbility.h" />
+    <ClInclude Include="src\headers\Abilities.h" />
+    <ClInclude Include="src\headers\Statuses.h" />
+    <ClInclude Include="src\headers\Inventory.h" />
+    <ClInclude Include="src\headers\ConsoleUi.h" />
     <ClInclude Include="src\headers\LevelBuilder.h" />
     <ClInclude Include="src\headers\Config.h" />
     <ClInclude Include="src\headers\Application.h" />

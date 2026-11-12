@@ -3,6 +3,7 @@
 
 #include <stdexcept>
 #include <algorithm>
+#include <limits>
 
 const RankStats& Robot::statsForRank(int rank) const
 {
@@ -81,6 +82,13 @@ void Robot::set_attack(int attack) {
 void Robot::takeDamage(int amount) {
 	if (amount < 0) {
 		throw std::out_of_range("Damage cant be negative");
+	}
+	for (auto& status : statuses_) {
+		auto* shield = dynamic_cast<ShieldStatus*>(status.get());
+		if (shield != nullptr && shield->type() == StatusTypes::Shield 
+			&& !shield->expired()) {
+			amount = shield->absorb(amount);
+		}
 	}
 	health_ -= std::min(amount, health_);
 }
@@ -169,15 +177,65 @@ InteractionResult Robot::interactWith(Robot& other) {
 }
 
 void Robot::addAbility(std::unique_ptr<IAbility> ability) {
-	if (ability == nullptr) {
-		return;
+	if (!ability || abilityIndex(ability->type())) return;
+	abilities_.push_back(std::move(ability));
+}
+
+std::optional<std::size_t> Robot::abilityIndex(AbilityType type) const {
+	for (std::size_t index = 0; index < abilities_.size(); ++index) {
+		if (abilities_[index]->type() == type) 
+			return index;
 	}
-	for (const auto& existing : abilities_) {
-		if (existing->type() == ability->type()) {
+	return std::nullopt;
+}
+
+bool Robot::upgradeAbility(AbilityType type) {
+	const auto index = abilityIndex(type);
+	if (!index) return false;
+	abilities_[*index]->upgrade();
+	return true;
+}
+
+bool Robot::hasStatus(StatusTypes type) const {
+	return std::any_of(statuses_.begin(), statuses_.end(), [type](const auto& status) {
+		return status->type() == type && !status->expired();
+	});
+}
+
+void Robot::addStatus(std::unique_ptr<IStatus> status) {
+	if (!status || status->expired()) return;
+	for (auto& existing : statuses_) {
+		if (!existing->expired() &&
+			existing->type() == status->type() &&
+			existing->merge(*status)) {
 			return;
 		}
 	}
-	abilities_.push_back(std::move(ability));
+	statuses_.push_back(std::move(status));
+}
+
+int Robot::attack() const {
+	return attack_ + std::min(attackBonus_, std::numeric_limits<int>::max() - attack_);
+}
+
+void Robot::boostAttack(int amount, int turns) {
+	if (amount <= 0 || turns <= 0) return;
+	attackBonus_ = amount;
+	attackBonusTurns_ = turns;
+}
+
+void Robot::finishStatusTurn() {
+	if (attackBonusTurns_ > 0 && --attackBonusTurns_ == 0) attackBonus_ = 0;
+	for (auto& status : statuses_) {
+		// Замедление с клетки должно пережить конец хода, в котором его получили.
+		if (!status->expired() && (status->type() != StatusTypes::Slow || movementSlowed_)) {
+			status->onTurnEnd(*this);
+		}
+	}
+	movementSlowed_ = false;
+	std::erase_if(statuses_, [](const auto& status) {
+		return status->expired();
+	});
 }
 
 AbilityResult Robot::useAbility(std::size_t index,
@@ -187,6 +245,13 @@ AbilityResult Robot::useAbility(std::size_t index,
 
 	if (index >= abilities_.size()) {
 		return AbilityResult::InvalidIndex;
+	}
+	for (auto& status : statuses_) {
+		auto* overload = dynamic_cast<OverloadStatus*>(status.get());
+		if (overload != nullptr &&	!overload->expired()){
+			overload->consume();
+			return AbilityResult::Overloaded;
+		}
 	}
 
 	return abilities_[index]->use(state, actor, target);

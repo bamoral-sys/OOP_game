@@ -5,8 +5,44 @@
 #include <stdexcept>
 #include <utility>
 
-GameState::GameState(Field field, int experiencePerKill)
-	: field_(std::move(field)), experiencePerKill_(experiencePerKill) {
+bool GameState::canTeleportTo(Position destination) const {
+	return field_.isInside(destination) && field_.isPassable(destination)
+		&& !robotAt(destination) && !factoryAt(destination);
+}
+
+ActionResult GameState::teleportRobot(RobotId id, Position destination) {
+	const auto actor = robots_.find(id);
+	if (actor == robots_.end() || !actor->second.first.isAlive()) return ActionResult::InvalidRobot;
+	if (!field_.isInside(destination)) return ActionResult::OutOfBounds;
+	if (actor->second.first.movementSlowed()) return ActionResult::Slowed;
+	if (!canTeleportTo(destination)) return ActionResult::Blocked;
+	actor->second.first.resetHowLongStands();
+	return moveRobot(id, destination);
+}
+
+void GameState::applyCellStatuses(RobotId id, Position position) {
+	Cell& cell = field_.cellAt(position);
+	if (!cell.hasStatuses()) return;
+
+	Robot& owner = robot(id);
+	for (const auto& spec : cell.statuses()) {
+		auto status = spec.create();
+		if (auto* drop = dynamic_cast<ItemDropStatus*>(status.get())) {
+			drop->onApply(*this, id);
+		} else {
+			owner.addStatus(std::move(status));
+		}
+	}
+	std::uniform_int_distribution<std::size_t> pick(0, cell.statuses().size() - 1);
+	cell.removeStatus(pick(statusGenerator_));
+}
+
+void GameState::damageRobot(RobotId actor, RobotId target, int amount) {
+	interactWithRobot(robot(actor), robot(target), amount);
+}
+
+GameState::GameState(Field field, int experiencePerKill, unsigned int seed)
+	: field_(std::move(field)), statusGenerator_(seed), experiencePerKill_(experiencePerKill) {
 	if (experiencePerKill < 0) throw std::invalid_argument("Negative experience reward");
 	knownWalls_.assign(
 		static_cast<std::size_t>(field_.width()) * field_.height(),
@@ -40,6 +76,7 @@ void GameState::setPlayer(RobotId id)
 		throw std::invalid_argument("Cannot control a defeated robot");
 	}
 	playerId_ = id;
+	robot(id).enableInventory();
 	updatePlayerVisibility();
 }
 
@@ -97,6 +134,7 @@ ActionResult GameState::tryMove(RobotId id, Direction direction)
 	if (const auto targetId = robotAt(targetPosition)) {
 		return interactWithRobot(robot, *targetId);
 	}
+	if (robot.movementSlowed()) return ActionResult::Slowed;
 	return moveRobot(id, targetPosition);
 }
 
@@ -113,6 +151,7 @@ bool GameState::isReadyToMove(Robot& robot, Position position)
 ActionResult GameState::moveRobot(RobotId id, Position destination)
 {
 	robots_.at(id).second = destination;
+	applyCellStatuses(id, destination);
 	if (playerId_ && id == *playerId_) {
 		updatePlayerVisibility();
 	}
@@ -131,19 +170,28 @@ ActionResult GameState::interactWithFactory(Robot& actor, std::size_t factoryId)
 
 ActionResult GameState::interactWithRobot(Robot& actor, RobotId targetId)
 {
-	Robot& target = robots_.at(targetId).first;
-	switch (actor.interactWith(target)) {
-	case InteractionResult::Attacked:
-		return ActionResult::Attacked;
-	case InteractionResult::Healed:
-		return ActionResult::Healed;
-	case InteractionResult::TargetDestroyed:
-		actor.gainExperience(experiencePerKill_);
-		return ActionResult::TargetDestroyed;
-	case InteractionResult::NoEffect:
+	return interactWithRobot(actor, robot(targetId));
+}
+
+ActionResult GameState::interactWithRobot(Robot& actor, Robot& target)
+{
+	if (actor.isEnemyOf(target)) {
+		return interactWithRobot(actor, target, actor.attack());
+	}
+	return actor.interactWith(target) == InteractionResult::Healed
+		? ActionResult::Healed : ActionResult::NoEffect;
+}
+
+ActionResult GameState::interactWithRobot(Robot& actor, Robot& target, int damage)
+{
+	if (!actor.isAlive() || !target.isAlive()) {
 		return ActionResult::NoEffect;
 	}
-	throw std::logic_error("Unknown robot interaction result");
+
+	target.takeDamage(damage);
+	if (target.isAlive()) return ActionResult::Attacked;
+	if (actor.isEnemyOf(target)) actor.gainExperience(experiencePerKill_);
+	return ActionResult::TargetDestroyed;
 }
 
 void GameState::restoreEnergyForAll(int amount)
@@ -154,7 +202,6 @@ void GameState::restoreEnergyForAll(int amount)
 	for (auto& entry : robots_) {
 		Robot& robot = entry.second.first;
 		if (robot.isAlive()) {
-			// Limit the addition before calling Robot to avoid signed overflow.
 			robot.restoreEnergy(std::min(amount, robot.maxEnergy() - robot.energy()));
 		}
 	}

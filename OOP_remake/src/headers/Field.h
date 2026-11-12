@@ -29,6 +29,7 @@ public:
 	bool isPassable(const Position& position) const { return cellAt(position).isPassable(); }
 	int hardDeg(const Position& position) const { return cellAt(position).hardDeg(); }
 	const Cell& cellAt(const Position& position) const;
+	Cell& cellAt(const Position& position);
 
 private:
 	int width_;

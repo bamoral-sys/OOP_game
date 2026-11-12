@@ -10,6 +10,7 @@ ConsoleSession::ConsoleSession() {
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
+    mousemask(BUTTON1_CLICKED, nullptr);
     curs_set(0);
     if (has_colors() && start_color() != ERR) {
         short gray = COLOR_WHITE;
@@ -26,5 +27,7 @@ ConsoleSession::ConsoleSession() {
         init_pair(ConsoleColors::Degree1, COLOR_GREEN, COLOR_BLACK);
         init_pair(ConsoleColors::Degree2, brown, COLOR_BLACK);
         init_pair(ConsoleColors::Degree3, darkBrown, COLOR_BLACK);
+        init_pair(ConsoleColors::WallHighlight, COLOR_BLACK, COLOR_YELLOW);
+        init_pair(ConsoleColors::StatusHighlight, COLOR_BLACK, COLOR_CYAN);
     }
 }

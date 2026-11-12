@@ -139,8 +139,32 @@ void Field::generateMap(int wallPercent, const std::vector<int> hardPercent, uns
 			generated[opened.at(ix++)] = Cell(hardTypes.at(i));
 		}
 	}
+	// Распределяем статусы по перемешанным проходимым клеткам, как рельеф.
+	const std::array<StatusSpec, 7> pool{{
+		{StatusTypes::Slow, 1, {}},
+		{StatusTypes::Overload, 0, {}},
+		{StatusTypes::Fire, 3, {}, 3},
+		{StatusTypes::Shield, 10, {}},
+		{StatusTypes::ItemDrop, 0, Item{ItemType::Health, 20}},
+		{StatusTypes::ItemDrop, 0, Item{ItemType::Energy, 15}},
+		{StatusTypes::ItemDrop, 0, Item{ItemType::AttackBoost, 5, 3}}
+	}};
+	std::shuffle(opened.begin(), opened.end(), generator);
+	const std::size_t singleCount = opened.size() * 15 / 100;
+	const std::size_t doubleCount = opened.size() * 5 / 100;
+	std::uniform_int_distribution<std::size_t> pickStatus(0, pool.size() - 1);
+	for (std::size_t i = 0; i < singleCount + doubleCount; ++i) {
+		Cell& cell = generated[opened[i]];
+		cell.addStatus(pool[pickStatus(generator)]);
+		if (i >= singleCount) cell.addStatus(pool[pickStatus(generator)]);
+	}
 	// Заменяем карту только после успешной генерации.
 	cells_.swap(generated);
+}
+
+Cell& Field::cellAt(const Position& position) {
+	if (!isInside(position)) throw std::out_of_range("Invalid position");
+	return cells_.at(position.y() * width() + position.x());
 }
 
 const Cell& Field::cellAt(const Position& position) const {

@@ -1,4 +1,16 @@
 #include "../headers/Cell.h"
+
+bool Cell::addStatus(StatusSpec status) {
+	if (statuses_.size() >= 2 || !status.isValid()) return false;
+	statuses_.push_back(status);
+	return true;
+}
+
+bool Cell::removeStatus(std::size_t index) {
+	if (index >= statuses_.size()) return false;
+	statuses_.erase(statuses_.begin() + static_cast<std::ptrdiff_t>(index));
+	return true;
+}
 #include <stdexcept>
 
 Cell::Cell(CellType type) {

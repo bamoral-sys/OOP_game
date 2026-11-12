@@ -9,7 +9,9 @@ enum Pair : short {
     Easy = 3,
     Degree1 = 4,
     Degree2 = 5,
-    Degree3 = 6
+    Degree3 = 6,
+    WallHighlight = 7,
+    StatusHighlight = 8
 };
 }
 

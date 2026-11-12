@@ -3,6 +3,7 @@
 
 #include "GameTypes.h"
 #include "RankStats.h"
+#include "Abilities.h"
 #include <optional>
 #include <random>
 #include <string>
@@ -68,6 +69,7 @@ public:
 	const Game_config& getGame() const {return game_;}
 	const Factory_config& getFactory() const { return factory_; }
 	const Player_config& getPlayer() const { return player_; }
+	const AbilityConfig& getAbilities() const { return abilities_; }
 
 private:
 	void read_config(const std::string& path);
@@ -86,6 +88,7 @@ private:
 	Game_config game_{};
 	Factory_config factory_{};
 	Player_config player_{};
+	AbilityConfig abilities_{};
 
 	std::vector<RankStats> standart_stats_{};
 	std::vector<RankStats> player_stats_{};

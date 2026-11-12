@@ -7,12 +7,13 @@
 #include "Factory.h"
 #include <optional>
 #include <map>
+#include <random>
 #include <utility>
 #include <vector>
 
 class GameState {
 public:
-	GameState(Field field, int experiencePerKill);
+	GameState(Field field, int experiencePerKill, unsigned int seed = 0);
 	int experiencePerKill() const { return experiencePerKill_; }
 
 	RobotId addRobot(Robot robot, Position position);
@@ -29,6 +30,7 @@ public:
 
 	const Field& field() const { return field_; }
 	const Robot& robot(RobotId id) const { return robots_.at(id).first; }
+	Robot& robot(RobotId id) { return robots_.at(id).first; }
 	Position positionOf(RobotId id) const { return robots_.at(id).second; }
 	RobotId playerId() const;
 
@@ -36,6 +38,12 @@ public:
 	std::optional<RobotId> robotAt(Position position) const;
 
 	ActionResult tryMove(RobotId id, Direction direction);
+	ActionResult interactWithRobot(Robot& actor, Robot& target);
+	ActionResult interactWithRobot(Robot& actor, Robot& target, int damage);
+	bool canTeleportTo(Position destination) const;
+	ActionResult teleportRobot(RobotId id, Position destination);
+	void applyCellStatuses(RobotId id, Position position);
+	void damageRobot(RobotId actor, RobotId target, int amount);
 	void restoreEnergyForAll(int amount);
 
 	bool isPlayerAlive() const { return playerId_.has_value() && robot(*playerId_).isAlive(); }
@@ -52,6 +60,7 @@ private:
 	ActionResult interactWithRobot(Robot& actor, RobotId targetId);
 
 	Field field_;
+	std::mt19937 statusGenerator_;
 	int experiencePerKill_;
 	std::map<RobotId, std::pair<Robot, Position>> robots_;
 	std::optional<RobotId> playerId_;

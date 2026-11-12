@@ -1,4 +1,5 @@
 #include "../headers/ConsoleRenderer.h"
+#include "../headers/Abilities.h"
 #include "../headers/ConsoleColors.h"
 #include <curses.h>
 #include <algorithm>
@@ -12,30 +13,86 @@ std::string ConsoleRenderer::message(ActionResult result, int experiencePerKill)
 	case ActionResult::Healed: return "Ally healed.";
 	case ActionResult::TargetDestroyed: return "Enemy destroyed. +" + std::to_string(experiencePerKill) + " XP.";
 	case ActionResult::Waited: return "Turn passed.";
+	case ActionResult::Slowed: return "Slowed: movement blocked.";
 	case ActionResult::Blocked: return "A wall blocks the way.";
 	case ActionResult::OutOfBounds: return "Outside the map.";
 	default: return "";
 	}
 }
 
-void ConsoleRenderer::render(const Game& game, ActionResult lastAction) const {
+namespace {
+const char* displayName(DisplayMode mode) {
+	switch (mode) {
+	case DisplayMode::Enemies: return "Enemies";
+	case DisplayMode::Walls: return "Walls";
+	case DisplayMode::StatusCells: return "Status cells";
+	default: return "Standard";
+	}
+}
+
+const char* abilityMessage(AbilityResult result) {
+	switch (result) {
+	case AbilityResult::Used: return "Ability used.";
+	case AbilityResult::NotEnoughEnergy: return "Not enough energy.";
+	case AbilityResult::InvalidTarget: return "Invalid target.";
+	case AbilityResult::OutOfRange: return "Target is out of range.";
+	case AbilityResult::Blocked: return "Target cell is blocked.";
+	case AbilityResult::Overloaded: return "Overloaded: ability cancelled.";
+	default: return "Ability unavailable.";
+	}
+}
+}
+
+ViewLayout ConsoleRenderer::renderAbilityChoice(const Game& game, bool rankReward) const {
 	erase();
+	ViewLayout layout;
+	const auto writeLine = [](int row, const std::string& text) {
+		if (row < LINES && COLS > 1) {
+			mvaddnstr(row, 0, text.c_str(), COLS - 1);
+		}
+	};
+
+	const Robot& player = game.state().robot(game.state().playerId());
+	const int rewardRank = player.rank() - game.pendingRankRewards() + 1;
+	writeLine(0, rankReward ? "Rank " + std::to_string(rewardRank) + " reward" : "Choose a starting ability");
+	for (std::size_t index = 0; index < abilityTypes.size(); ++index) {
+		const AbilityType type = abilityTypes[index];
+		const auto owned = player.abilityIndex(type);
+		const auto ability = makeAbility(type, game.abilityConfig());
+		const int row = static_cast<int>(index) + 1;
+		const std::string label = std::to_string(index + 1)
+			+ (owned ? "  Upgrade " : "  Learn ") + std::string(ability->name())
+			+ " (" + std::to_string(owned ? player.ability(*owned).energyCost() : ability->energyCost()) + " energy)";
+		writeLine(row, label);
+		if (row < LINES && COLS > 1) {
+			layout.abilityButtons.push_back({{0, row, std::min(COLS - 1, static_cast<int>(label.size())), 1}, index});
+		}
+	}
+	writeLine(5, "Click or press 1-4. Q: quit.");
+	refresh();
+	return layout;
+}
+
+ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
+	std::optional<AbilityResult> abilityResult, std::optional<Position> cursor, const UiState& ui) const {
+	erase();
+	ViewLayout layout;
 	const auto& state = game.state();
 	const auto& field = state.field();
 	constexpr int cameraRadius = 10;
 	constexpr int viewportSize = cameraRadius * 2 + 1;
 	constexpr int cellSize = 2;
-	// Wide terminals use a sidebar; narrow terminals use a compact footer.
-	const bool sidebar = COLS >= 60 && LINES >= 20;
+	constexpr int inventoryWidth = 18;
+	const bool sidebar = COLS >= 76 && LINES >= 20;
 	constexpr int panelWidth = 30;
-	const int availableColumns = COLS - (sidebar ? panelWidth + 2 : 0);
-	const int availableRows = LINES - (sidebar ? 0 : 7);
+	const auto& player = state.robot(state.playerId());
+	const int availableColumns = COLS - inventoryWidth - (sidebar ? panelWidth + 2 : 0);
+	const int availableRows = LINES - (sidebar ? 0 : 8 + static_cast<int>(player.abilityCount()));
 	if (availableColumns < cellSize || availableRows < cellSize) {
 		mvaddnstr(0, 0, "Terminal too small. Q: exit.", std::max(0, COLS - 1));
 		refresh();
-		return;
+		return layout;
 	}
-	// Prefer odd dimensions to put the player exactly in the middle.
 	const auto visibleSize = [](int available, int fieldSize) {
 		int size = std::min({viewportSize, fieldSize, available / cellSize});
 		if (size > 1 && size % 2 == 0) --size;
@@ -43,24 +100,48 @@ void ConsoleRenderer::render(const Game& game, ActionResult lastAction) const {
 	};
 	const int visibleWidth = visibleSize(availableColumns, field.width());
 	const int visibleHeight = visibleSize(availableRows, field.height());
-	const auto& player = state.robot(state.playerId());
 	const Position playerPosition = state.positionOf(state.playerId());
-	// Clamp each axis independently so the camera never shows cells outside the field.
 	const int cameraX = std::clamp(playerPosition.x() - visibleWidth / 2, 0, field.width() - visibleWidth);
 	const int cameraY = std::clamp(playerPosition.y() - visibleHeight / 2, 0, field.height() - visibleHeight);
+	layout.map = {inventoryWidth, 0, visibleWidth * cellSize, visibleHeight * cellSize};
+	layout.camera = Position(cameraX, cameraY);
+	layout.cellSize = cellSize;
 	for (int y = 0; y < visibleHeight; ++y) {
 		for (int x = 0; x < visibleWidth; ++x) {
 			const Position position(cameraX + x, cameraY + y);
-			const auto color = has_colors() ? COLOR_PAIR(cellColor(state, position)) : A_NORMAL;
-			const auto symbol = static_cast<chtype>(cellSymbol(state, position)) | color;
+			const auto pair = cellColor(state, position, ui.display);
+			const auto color = has_colors() ? COLOR_PAIR(pair)
+				: (ui.display != DisplayMode::Standard && pair != ConsoleColors::Neutral ? A_BOLD : A_NORMAL);
+			const auto highlight = cursor && *cursor == position ? A_REVERSE : A_NORMAL;
+			const auto symbol = static_cast<chtype>(cellSymbol(state, position)) | color | highlight;
 			for (int dy = 0; dy < cellSize; ++dy) {
 				for (int dx = 0; dx < cellSize; ++dx) {
-					mvaddch(y * cellSize + dy, x * cellSize + dx, symbol);
+					mvaddch(layout.map.y + y * cellSize + dy, layout.map.x + x * cellSize + dx, symbol);
 				}
 			}
 		}
 	}
-	const int panelX = sidebar ? visibleWidth * cellSize + 2 : 0;
+	const auto writeInventoryLine = [](int row, const std::string& label) {
+		if (row < LINES) mvaddnstr(row, 0, label.c_str(), inventoryWidth - 1);
+	};
+	const Inventory* inventory = player.inventory();
+	const std::size_t firstItem = ui.inventoryPage * inventoryPageSize;
+	writeInventoryLine(0, ui.choosingItem ? "Choose item 1-9" : "Inventory (I)");
+	if (!inventory || inventory->size() == 0) {
+		writeInventoryLine(1, "(empty)");
+	} else {
+		writeInventoryLine(1, "Page " + std::to_string(ui.inventoryPage + 1) + " [ / ]");
+		for (std::size_t slot = 0; slot < inventoryPageSize && firstItem + slot < inventory->size(); ++slot) {
+			const int row = static_cast<int>(slot) + 2;
+			if (row >= LINES) break;
+			const std::string label = "[" + std::to_string(slot + 1) + " "
+				+ std::string(inventory->at(firstItem + slot).name()) + "]";
+			writeInventoryLine(row, label);
+			layout.inventoryButtons.push_back({{0, row,
+				std::min(inventoryWidth - 1, static_cast<int>(label.size())), 1}, firstItem + slot});
+		}
+	}
+	const int panelX = sidebar ? layout.map.x + layout.map.width + 2 : inventoryWidth;
 	const int panelY = sidebar ? 0 : visibleHeight * cellSize;
 	const auto writeLine = [&](int line, const std::string& text) {
 		const int row = panelY + line;
@@ -81,27 +162,57 @@ void ConsoleRenderer::render(const Game& game, ActionResult lastAction) const {
 		writeLine(8, "Z factory | # wall | ? unknown");
 		writeLine(9, "` rough | ~ harder | $ hardest");
 	}
-	const int messageRow = sidebar ? 11 : 5;
-	writeLine(messageRow, message(lastAction, state.experiencePerKill()));
+	writeLine(sidebar ? 10 : 5, std::string("V: ") + displayName(ui.display));
+	const int firstAbilityRow = sidebar ? 11 : 6;
+	for (std::size_t index = 0; index < player.abilityCount(); ++index) {
+		const IAbility& ability = player.ability(index);
+		const int line = firstAbilityRow + static_cast<int>(index);
+		const std::string label = "[" + std::to_string(index + 1) + "] "
+			+ std::string(ability.name()) + " (" + std::to_string(ability.energyCost()) + " energy)";
+		writeLine(line, label);
+		if (panelY + line < LINES && COLS > panelX + 1) {
+			layout.abilityButtons.push_back({{panelX, panelY + line,
+				std::min(COLS - panelX - 1, static_cast<int>(label.size())), 1}, index});
+		}
+	}
+	const int messageRow = firstAbilityRow + static_cast<int>(player.abilityCount());
+	if (ui.itemUsed) {
+		writeLine(messageRow, *ui.itemUsed ? "Item used." : "Item cannot be used.");
+	} else {
+		writeLine(messageRow, abilityResult ? abilityMessage(*abilityResult) : message(lastAction, state.experiencePerKill()));
+	}
+	if (cursor) writeLine(messageRow + 1, "Click/Enter: target. Esc: cancel.");
 	if (game.status() == GameStatus::Victory) {
 		writeLine(messageRow + 1, "VICTORY! Press any key.");
 	} else if (game.status() == GameStatus::Defeat) {
 		writeLine(messageRow + 1, "DEFEAT. Press any key.");
 	}
 	refresh();
+	return layout;
 }
 
-short ConsoleRenderer::cellColor(const GameState& state, Position position) const {
-	if (!state.isVisibleToPlayer(position)) {
+short ConsoleRenderer::cellColor(const GameState& state, Position position, DisplayMode mode) const {
+	const bool visible = state.isVisibleToPlayer(position);
+	if (mode == DisplayMode::Walls) {
+		return state.isWallKnown(position) || (visible && !state.field().isPassable(position))
+			? ConsoleColors::WallHighlight : ConsoleColors::Neutral;
+	}
+	if (!visible) {
 		return ConsoleColors::Neutral;
 	}
+	if (mode == DisplayMode::StatusCells) {
+		return state.field().cellAt(position).hasStatuses()
+			? ConsoleColors::StatusHighlight : ConsoleColors::Neutral;
+	}
 	const auto& player = state.robot(state.playerId());
+	const short friendly = mode == DisplayMode::Enemies ? ConsoleColors::Neutral : ConsoleColors::Ally;
 	if (const auto id = state.robotAt(position)) {
-		return player.isEnemyOf(state.robot(*id)) ? ConsoleColors::Enemy : ConsoleColors::Ally;
+		return player.isEnemyOf(state.robot(*id)) ? ConsoleColors::Enemy : friendly;
 	}
 	if (const auto factory = state.factoryAt(position)) {
-		return state.factory(*factory).team() != player.team() ? ConsoleColors::Enemy : ConsoleColors::Ally;
+		return state.factory(*factory).team() != player.team() ? ConsoleColors::Enemy : friendly;
 	}
+	if (mode == DisplayMode::Enemies) return ConsoleColors::Neutral;
 	switch (state.field().cellAt(position).type()) {
 	case CellType::Empty: return ConsoleColors::Easy;
 	case CellType::Hard: return ConsoleColors::Degree1;

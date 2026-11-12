@@ -3,6 +3,9 @@
 
 #include "GameTypes.h"
 #include "RankStats.h"
+#include "IAbility.h"
+#include "Statuses.h"
+#include <memory>
 
 #include <vector>
 
@@ -15,7 +18,7 @@ public:
 	Team team() const { return team_; };
 	int health() const { return health_; };
 	int maxHealth() const { return maxHealth_; };
-	int attack() const { return attack_; };
+	int attack() const;
 	int speed() const { return statsForRank(rank_).speed; }
 	int energy() const { return energy_; };
 	int maxEnergy() const { return maxEnergy_; };
@@ -38,6 +41,24 @@ public:
 
 	InteractionResult interactWith(Robot& other);
 
+	std::size_t abilityCount() const { return abilities_.size(); }
+	bool hasStatus(StatusTypes type) const;
+	void addStatus(std::unique_ptr<IStatus> status);
+	void beginStatusTurn() { movementSlowed_ = hasStatus(StatusTypes::Slow); }
+	bool movementSlowed() const { return movementSlowed_; }
+	void finishStatusTurn();
+	void boostAttack(int amount, int turns);
+	const Inventory* inventory() const { return inventory_ ? &*inventory_ : nullptr; }
+	void enableInventory() { if (!inventory_) inventory_.emplace(); }
+	bool addItem(Item item) { return inventory_ && inventory_->add(item); }
+	bool useItem(std::size_t index) { return inventory_ && inventory_->use(index, *this); }
+	const IAbility& ability(std::size_t index) const { return *abilities_.at(index); }
+	void addAbility(std::unique_ptr<IAbility> ability);
+	AbilityResult useAbility(std::size_t index, GameState& state, RobotId actor,
+		std::optional<Position> target);
+	std::optional<std::size_t> abilityIndex(AbilityType type) const;
+	bool upgradeAbility(AbilityType type);
+
 private:
 	const RankStats& statsForRank(int rank) const;
 
@@ -58,6 +79,12 @@ private:
 	int experienceToNextRank_;
 	int rank_;
 	std::vector<RankStats> stats_;
+	std::vector<std::unique_ptr<IAbility>> abilities_;
+	std::vector<std::unique_ptr<IStatus>> statuses_;
+	std::optional<Inventory> inventory_;
+	bool movementSlowed_ = false;
+	int attackBonus_ = 0;
+	int attackBonusTurns_ = 0;
 };
 
 #endif // !OOP_ROBOT_H

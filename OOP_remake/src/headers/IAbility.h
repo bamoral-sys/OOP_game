@@ -22,7 +22,10 @@ enum class AbilityResult {
     InvalidTarget,
     OutOfRange,
     Blocked,
-    InvalidIndex
+    InvalidIndex,
+    NotImplemented,
+    Overloaded,
+    GameFinished
 };
 
 class IAbility {

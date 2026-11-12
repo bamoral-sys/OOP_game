@@ -52,6 +52,37 @@ void Config::read_config(const std::string& path) {
 }
 
 void Config::validate_data(const json& data) {
+	const auto& abilities = data.at("abilities");
+	const auto readAbilityValue = [&](const char* ability, const char* key) {
+		const auto& value = abilities.at(ability).at(key);
+		if (!value.is_number_integer() || value <= 0 ||
+			value > std::numeric_limits<int>::max()) {
+			throw std::out_of_range(std::string("Invalid ability setting: ") + ability + "." + key);
+		}
+		return value.get<int>();
+	};
+	abilities_.areaStrike = {
+		readAbilityValue("areaStrike", "energyCost"), readAbilityValue("areaStrike", "radius"),
+		readAbilityValue("areaStrike", "damage"), readAbilityValue("areaStrike", "radiusUpgrade")
+	};
+	abilities_.rangedStrike = {
+		readAbilityValue("rangedStrike", "energyCost"), readAbilityValue("rangedStrike", "radius"),
+		readAbilityValue("rangedStrike", "damage"), readAbilityValue("rangedStrike", "damageUpgrade"),
+		readAbilityValue("rangedStrike", "burnTurns"), readAbilityValue("rangedStrike", "burnDamage")
+	};
+
+	abilities_.heal = {
+		readAbilityValue("heal", "energyCost"), readAbilityValue("heal", "healing"),
+		readAbilityValue("heal", "healingUpgrade")
+	};
+	abilities_.teleport = {
+		readAbilityValue("teleport", "energyCost"), readAbilityValue("teleport", "radius"),
+		readAbilityValue("teleport", "energyDiscount"), readAbilityValue("teleport", "minimumEnergyCost")
+	};
+	if (abilities_.teleport.minimumEnergyCost > abilities_.teleport.energyCost) {
+		throw std::out_of_range("Teleport minimumEnergyCost exceeds energyCost");
+	}
+
 // _________________ stats config _____________________
 	const auto& profiles = data.at("robots").at("statsProfiles");
 	standart_stats_ = read_stats(profiles.at("default"));

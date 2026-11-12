@@ -40,6 +40,12 @@
       ]
     }
   },
+  "abilities": {
+    "areaStrike": { "energyCost": 12, "radius": 1, "damage": 10, "radiusUpgrade": 1 },
+    "rangedStrike": { "energyCost": 10, "radius": 3, "damage": 15, "damageUpgrade": 5, "burnTurns": 3, "burnDamage": 3 },
+    "heal": { "energyCost": 10, "healing": 15, "healingUpgrade": 5 },
+    "teleport": { "energyCost": 15, "radius": 5, "energyDiscount": 2, "minimumEnergyCost": 1 }
+  },
   "game": {
     "computerSeed": null,
     "energyPerTurn": 5,

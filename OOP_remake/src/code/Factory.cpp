@@ -35,7 +35,12 @@ FactoryActionResult Factory::spawnRobot(GameState& state, const Position& posOfF
 	if (availablePoses.size()) {
 		std::mt19937 generator(Config::resolveSeed(config.getFactory().seed));
 		std::shuffle(availablePoses.begin(), availablePoses.end(), generator);
-		state.createRobot(team_, robotRank_, config.getStats(type_), availablePoses.at(0));
+		const RobotId id = state.createRobot(team_, robotRank_, config.getStats(type_), availablePoses.front());
+		if (team_ == Team::Enemies) {
+			const auto type = std::bernoulli_distribution{}(generator)
+				? AbilityType::Heal : AbilityType::Teleport;
+			state.robot(id).addAbility(makeAbility(type, config.getAbilities()));
+		}
 		return FactoryActionResult::Placed;
 	}
 	return FactoryActionResult::NoEffect;
