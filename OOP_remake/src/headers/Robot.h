@@ -4,7 +4,9 @@
 #include "GameTypes.h"
 #include "RankStats.h"
 #include "IAbility.h"
-#include "Statuses.h"
+#include "IStatus.h"
+#include "StatusSpec.h"
+#include "Inventory.h"
 #include <memory>
 
 #include <vector>
@@ -43,11 +45,14 @@ public:
 
 	std::size_t abilityCount() const { return abilities_.size(); }
 	bool hasStatus(StatusTypes type) const;
+    int statusAmount(StatusTypes type) const;
 	void addStatus(std::unique_ptr<IStatus> status);
 	void beginStatusTurn() { movementSlowed_ = hasStatus(StatusTypes::Slow); }
 	bool movementSlowed() const { return movementSlowed_; }
 	void finishStatusTurn();
 	void boostAttack(int amount, int turns);
+    int attackBonus() const { return attackBonus_; }
+    int attackBonusTurns() const { return attackBonusTurns_; }
 	const Inventory* inventory() const { return inventory_ ? &*inventory_ : nullptr; }
 	void enableInventory() { if (!inventory_) inventory_.emplace(); }
 	bool addItem(Item item) { return inventory_ && inventory_->add(item); }
@@ -59,7 +64,10 @@ public:
 	std::optional<std::size_t> abilityIndex(AbilityType type) const;
 	bool upgradeAbility(AbilityType type);
 
+    void prepareNextLevel(bool keepStatuses);
+
 private:
+    friend class SaveCodec;
 	const RankStats& statsForRank(int rank) const;
 
 	void set_team(Team team);

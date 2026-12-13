@@ -1,0 +1,7 @@
+{
+  "program": true,
+  "game": true,
+  "programErrors": true,
+  "gameErrors": true,
+  "splitFiles": false
+}

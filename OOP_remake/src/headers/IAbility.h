@@ -25,7 +25,8 @@ enum class AbilityResult {
     InvalidIndex,
     NotImplemented,
     Overloaded,
-    GameFinished
+    GameFinished,
+    TurnLimit
 };
 
 class IAbility {
@@ -44,6 +45,12 @@ public:
     ) = 0;
 
     virtual void upgrade() = 0;
+    int upgrades() const { return upgrades_; }
+    void applyUpgrade();
+protected:
+    void increaseUpgradeValue(int& value, int step) const;
+private:
+    int upgrades_ = 0;
 };
 
 inline IAbility::~IAbility() = default;

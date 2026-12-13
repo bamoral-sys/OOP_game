@@ -2,7 +2,9 @@
 #define OOP_CELL_H
 
 #include "GameTypes.h"
-#include "Statuses.h"
+#include "IStatus.h"
+#include "StatusSpec.h"
+#include "Inventory.h"
 #include <vector>
 
 class Cell
