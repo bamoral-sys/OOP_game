@@ -1,4 +1,5 @@
 #include "../headers/GameState.h"
+#include "../headers/ItemDropStatus.h"
 
 #include <algorithm>
 #include <limits>
@@ -23,6 +24,7 @@ ActionResult GameState::teleportRobot(RobotId id, Position destination) {
 void GameState::applyCellStatuses(RobotId id, Position position) {
 	Cell& cell = field_.cellAt(position);
 	if (!cell.hasStatuses()) return;
+    if (log_) log_->write(LogLevel::Game, "Robot " + std::to_string(id) + " activates cell statuses");
 
 	Robot& owner = robot(id);
 	for (const auto& spec : cell.statuses()) {
@@ -65,6 +67,7 @@ RobotId GameState::addRobot(Robot robot, Position position)
 	}
 
 	const RobotId id = nextRobotId_;
+    if (log_) log_->write(LogLevel::Game, "Robot spawned at " + std::to_string(position.x()) + "," + std::to_string(position.y()));
 	robots_.emplace(id, std::make_pair(std::move(robot), position));
 	++nextRobotId_;
 	return id;
@@ -151,6 +154,7 @@ bool GameState::isReadyToMove(Robot& robot, Position position)
 ActionResult GameState::moveRobot(RobotId id, Position destination)
 {
 	robots_.at(id).second = destination;
+    if (log_) log_->write(LogLevel::Game, "Robot " + std::to_string(id) + " moved to " + std::to_string(destination.x()) + "," + std::to_string(destination.y()));
 	applyCellStatuses(id, destination);
 	if (playerId_ && id == *playerId_) {
 		updatePlayerVisibility();
@@ -188,9 +192,12 @@ ActionResult GameState::interactWithRobot(Robot& actor, Robot& target, int damag
 		return ActionResult::NoEffect;
 	}
 
-	target.takeDamage(damage);
+	const int oldRank = actor.rank();
+    target.takeDamage(damage);
+    if (log_) log_->write(LogLevel::Game, "Attack damage " + std::to_string(damage) + " remaining health " + std::to_string(target.health()));
 	if (target.isAlive()) return ActionResult::Attacked;
 	if (actor.isEnemyOf(target)) actor.gainExperience(experiencePerKill_);
+    if (log_ && actor.rank() > oldRank) log_->write(LogLevel::Game, "Rank increased to " + std::to_string(actor.rank()));
 	return ActionResult::TargetDestroyed;
 }
 
@@ -279,4 +286,16 @@ void GameState::updatePlayerVisibility()
 			}
 		}
 	}
+}
+
+void GameState::tickFactories(const Config& config) {
+    for (auto& entry : factories_) {
+        if (entry.first.tick(*this, entry.second, config) == FactoryActionResult::Placed && log_)
+            log_->write(LogLevel::Game, "Factory spawned a robot");
+    }
+}
+
+void GameState::replacePlayer(Robot player) {
+    robot(playerId()) = std::move(player);
+    updatePlayerVisibility();
 }

@@ -1,0 +1,94 @@
+[
+  {
+    "command": "up",
+    "key": "w"
+  },
+  {
+    "command": "down",
+    "key": "s"
+  },
+  {
+    "command": "left",
+    "key": "a"
+  },
+  {
+    "command": "right",
+    "key": "d"
+  },
+  {
+    "command": "wait",
+    "key": "SPACE"
+  },
+  {
+    "command": "menu",
+    "key": "q"
+  },
+  {
+    "command": "save",
+    "key": "F5"
+  },
+  {
+    "command": "load",
+    "key": "F9"
+  },
+  {
+    "command": "confirm",
+    "key": "ENTER"
+  },
+  {
+    "command": "cancel",
+    "key": "ESC"
+  },
+  {
+    "command": "view",
+    "key": "v"
+  },
+  {
+    "command": "inventory",
+    "key": "i"
+  },
+  {
+    "command": "previous",
+    "key": "["
+  },
+  {
+    "command": "next",
+    "key": "]"
+  },
+  {
+    "command": "slot1",
+    "key": "1"
+  },
+  {
+    "command": "slot2",
+    "key": "2"
+  },
+  {
+    "command": "slot3",
+    "key": "3"
+  },
+  {
+    "command": "slot4",
+    "key": "4"
+  },
+  {
+    "command": "slot5",
+    "key": "5"
+  },
+  {
+    "command": "slot6",
+    "key": "6"
+  },
+  {
+    "command": "slot7",
+    "key": "7"
+  },
+  {
+    "command": "slot8",
+    "key": "8"
+  },
+  {
+    "command": "slot9",
+    "key": "9"
+  }
+]

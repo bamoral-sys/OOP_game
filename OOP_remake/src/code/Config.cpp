@@ -1,5 +1,6 @@
 #include "../headers/Config.h"
 #include <fstream>
+#include <algorithm>
 #include <limits>
 #include <random>
 #include <utility>
@@ -7,6 +8,15 @@
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
+
+namespace {
+void validateIntegerValues(const json& value) {
+    if (value.is_number_float()) throw std::invalid_argument("Settings must use integer numbers");
+    if (value.is_array() || value.is_object()) {
+        for (const auto& child : value) validateIntegerValues(child);
+    }
+}
+}
 
 const std::vector<RankStats>& Config::getStats(StatsType type) const {
 	switch (type) {
@@ -47,11 +57,15 @@ void Config::read_config(const std::string& path) {
 	}
 	json data;
 	file >> data;
+    file >> std::ws;
+    if (!file.eof()) throw std::runtime_error("Unexpected data after config");
 
 	validate_data(data);
+	source_ = data;
 }
 
 void Config::validate_data(const json& data) {
+    validateIntegerValues(data);
 	const auto& abilities = data.at("abilities");
 	const auto readAbilityValue = [&](const char* ability, const char* key) {
 		const auto& value = abilities.at(ability).at(key);
@@ -179,7 +193,7 @@ void Config::validate_data(const json& data) {
 }
 
 void Config::validate_field(Field_config& field) {
-	if (field.field_max_width < 0 || field.field_max_height < 0 ||
+	if (field.field_max_width > 200 || field.field_max_height > 200 || field.field_max_width < 0 || field.field_max_height < 0 ||
 		field.field_min_width < 3 || field.field_min_height < 3 ||
 		field.field_min_width > field.field_max_width ||
 		field.field_min_height > field.field_max_height) {
@@ -194,7 +208,6 @@ void Config::validate_field(Field_config& field) {
 	else if (field.field_height < field.field_min_height)
 		field.field_height = field.field_min_height;
 
-	
 	if (field.field_wall_percent < 0 || field.field_wall_percent >= 100) {
 		throw std::invalid_argument("Wall percentage must be in [0, 99]");
 	}
@@ -275,4 +288,148 @@ std::vector<RankStats> Config::read_stats(const json& array) {
 		}
 	}
 	return result;
+}
+
+namespace {
+nlohmann::json readSettingsFile(const std::string& path) {
+    std::ifstream file(path);
+    if (!file) throw std::runtime_error("Cannot open " + path);
+    nlohmann::json data;
+    file >> data;
+    file >> std::ws;
+    if (!file.eof()) throw std::runtime_error("Unexpected data after settings");
+    validateIntegerValues(data);
+    return data;
+}
+
+std::map<std::string, std::string> defaultControls() {
+    return {{"up", "w"}, {"down", "s"}, {"left", "a"}, {"right", "d"},
+        {"wait", "SPACE"}, {"menu", "q"}, {"save", "F5"}, {"load", "F9"},
+        {"confirm", "ENTER"}, {"cancel", "ESC"}, {"view", "v"},
+        {"inventory", "i"}, {"previous", "["}, {"next", "]"},
+        {"slot1", "1"}, {"slot2", "2"}, {"slot3", "3"},
+        {"slot4", "4"}, {"slot5", "5"}, {"slot6", "6"},
+        {"slot7", "7"}, {"slot8", "8"}, {"slot9", "9"}};
+}
+
+bool validKey(const std::string& key) {
+    if (key.size() == 1) return key[0] >= 33 && key[0] <= 126 && !(key[0] >= 'A' && key[0] <= 'Z');
+    return key == "SPACE" || key == "ENTER" || key == "ESC" || key == "UP"
+        || key == "DOWN" || key == "LEFT" || key == "RIGHT" || key == "F5" || key == "F9";
+}
+}
+
+void Config::readControls(const std::string& path) {
+    controls_ = defaultControls();
+    try {
+        const auto data = readSettingsFile(path);
+        if (!data.is_array() || data.size() != controls_.size()) throw std::runtime_error("Incomplete command list");
+        std::map<std::string, std::string> candidate;
+        std::vector<std::string> keys;
+        for (const auto& entry : data) {
+            const auto command = entry.at("command").get<std::string>();
+            const auto key = entry.at("key").get<std::string>();
+            if (!controls_.count(command) || candidate.count(command) || !validKey(key)
+                || std::find(keys.begin(), keys.end(), key) != keys.end()) {
+                throw std::runtime_error("Unknown or duplicate command/key");
+            }
+            candidate.emplace(command, key);
+            keys.push_back(key);
+        }
+        controls_ = std::move(candidate);
+    } catch (const std::exception& error) {
+        warnings_.push_back(std::string("Controls reset to defaults. ") + error.what());
+    }
+}
+
+std::string Config::menuHelp(bool mainMenu) const {
+    return controls_.at("up") + "/" + controls_.at("down") + " - select\n"
+        + controls_.at("confirm") + " - confirm\n"
+        + controls_.at("cancel") + (mainMenu ? " - exit" : " - back");
+}
+
+void Config::readVisuals(const std::string& path) {
+    try {
+        const auto data = readSettingsFile(path);
+        const std::array<std::string, 4> modes{"standard", "enemies", "walls", "statuses"};
+        const std::string entities = "@EAzZ#?.`~$!";
+        VisualStyles candidate;
+        for (std::size_t mode = 0; mode < modes.size(); ++mode) {
+            for (char entity : entities) {
+                const auto& value = data.at(modes[mode]).at(std::string(1, entity));
+                const auto symbol = value.at("symbol").get<std::string>();
+                const int color = value.at("color").get<int>();
+                if (symbol.size() != 1 || symbol[0] < 33 || symbol[0] > 126 || color < 0 || color > 7)
+                    throw std::runtime_error("Invalid symbol or color");
+                candidate[mode][entity] = {symbol[0], static_cast<short>(color)};
+            }
+        }
+        visuals_ = std::move(candidate);
+    } catch (const std::exception& error) {
+        visuals_ = {};
+        warnings_.push_back(std::string("Standard visuals selected. ") + error.what());
+    }
+}
+
+void Config::readLevels(const std::string& path) {
+    restoreLevels(readSettingsFile(path));
+    if (levels_.empty()) throw std::runtime_error("Fixed levels list is empty");
+}
+
+void Config::restoreLevels(const nlohmann::json& levels) {
+    validateIntegerValues(levels);
+    levels_ = levels;
+    if (!levels_.is_array() || levels_.size() > 1000)
+        throw std::runtime_error("Levels must be an array, at most 1000 maps");
+}
+
+void Config::readLogging(const std::string& path) {
+    try {
+        const auto data = readSettingsFile(path);
+        const std::array<std::string, 4> names{"program", "game", "programErrors", "gameErrors"};
+        LogSettings candidate;
+        for (std::size_t i = 0; i < names.size(); ++i) candidate.enabled[i] = data.at(names[i]).get<bool>();
+        candidate.splitFiles = data.at("splitFiles").get<bool>();
+        logging_ = candidate;
+    } catch (const std::exception& error) {
+        warnings_.push_back(std::string("Default logging selected. ") + error.what());
+    }
+}
+
+Config Config::forLevel(std::size_t index, Difficulty difficulty, unsigned int seed) const {
+    Config result(*this);
+    result.field_.seed = seed;
+    result.spawn_.seed = seed;
+    result.factory_.seed = seed;
+    result.game_.seed = seed;
+    const int progress = static_cast<int>(std::min<std::size_t>(index, 100000));
+    const int extra = difficulty == Difficulty::Hard ? 2 : (difficulty == Difficulty::Normal ? 1 : 0);
+    const auto rankCount = static_cast<int>(getStats(spawn_.hostile_stats).size());
+    result.spawn_.hostile_rank = std::min(rankCount, spawn_.hostile_rank + progress + extra);
+    result.factory_.robot_rank = std::min(static_cast<int>(getStats(factory_.stats).size()), factory_.robot_rank + progress + extra);
+    const int bonus = std::min(1000000, progress * 2 + extra * 3);
+    result.enemyBonus_ = bonus;
+    return result;
+}
+
+std::vector<RankStats> Config::enemyStats(StatsType type) const {
+    auto profile = getStats(type);
+    for (auto& stats : profile) {
+        stats.maxHealth = static_cast<int>(std::min(100000000LL, static_cast<long long>(stats.maxHealth) + enemyBonus_));
+        stats.attack = static_cast<int>(std::min(100000000LL, static_cast<long long>(stats.attack) + enemyBonus_));
+    }
+    return profile;
+}
+
+Config::Config(const std::string& path) {
+    read_config(path);
+}
+
+Config::Config(const nlohmann::json& data) {
+    validate_data(data);
+    source_ = data;
+}
+
+unsigned int Config::resolveSeed(const std::optional<unsigned int>& seed) {
+    return seed ? *seed : std::random_device{}();
 }

@@ -32,6 +32,7 @@ public:
 	Cell& cellAt(const Position& position);
 
 private:
+    friend class SaveCodec;
 	int width_;
 	int height_;
 	std::vector<Cell> cells_;

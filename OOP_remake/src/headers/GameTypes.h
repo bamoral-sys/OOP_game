@@ -3,7 +3,6 @@
 
 #include <cstddef>
 
-
 using RobotId = std::size_t;
 
 enum class Team {

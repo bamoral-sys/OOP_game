@@ -1,19 +1,12 @@
-#pragma once
+#ifndef OOP_INVENTORY_H
+#define OOP_INVENTORY_H
 #include <cstddef>
 #include <vector>
 #include <string_view>
 
 class Robot;
 
-enum class ItemType { Health, Energy, AttackBoost };
-
-struct Item {
-    ItemType type;
-    int amount;
-    int duration = 0;
-    bool isValid() const;
-    std::string_view name() const;
-};
+#include "Item.h"
 
 class Inventory {
 public:
@@ -25,3 +18,5 @@ public:
 private:
     std::vector<Item> items_;
 };
+
+#endif // OOP_INVENTORY_H
