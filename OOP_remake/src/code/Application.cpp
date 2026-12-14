@@ -193,12 +193,12 @@ void Application::play(std::unique_ptr<IGame>& game, const ConsoleInput& input, 
 
 int Application::run() {
     try {
-        Config config("Config.json");
-        config.readControls("Controls.json");
-        config.readVisuals("Visuals.json");
-        config.readLogging("Logging.json");
+        Config config("src/configs/Config.json");
+        config.readControls("src/configs/Controls.json");
+        config.readVisuals("src/configs/Visuals.json");
+        config.readLogging("src/configs/Logging.json");
         std::string levelError;
-        try { config.readLevels("Levels.json"); }
+        try { config.readLevels("src/configs/Levels.json"); }
         catch (const std::exception& error) { levelError = error.what(); }
         ConsoleSession console;
         ConsoleInput input(config);

@@ -40,7 +40,7 @@
     <ClCompile Include="src\code\ItemDropStatus.cpp" />
     <ClCompile Include="src\code\LevelBuilder.cpp" />
     <ClCompile Include="src\code\LevelGeneration.cpp" />
-    <ClCompile Include="src\code\OOP.cpp" />
+    <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\code\OverloadStatus.cpp" />
     <ClCompile Include="src\code\Position.cpp" />
     <ClCompile Include="src\code\RangedStrikeAbility.cpp" />
@@ -130,11 +130,11 @@
     <ClInclude Include="src\headers\VisualStyle.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Config.json" />
-    <None Include="Controls.json" />
-    <None Include="Levels.json" />
-    <None Include="Visuals.json" />
-    <None Include="Logging.json" />
+    <None Include="src\configs\Config.json" />
+    <None Include="src\configs\Controls.json" />
+    <None Include="src\configs\Levels.json" />
+    <None Include="src\configs\Visuals.json" />
+    <None Include="src\configs\Logging.json" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -188,7 +188,10 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup><OutDir>$(ProjectDir)build\$(Platform)\$(Configuration)\</OutDir><IntDir>$(ProjectDir)build\obj\$(Platform)\$(Configuration)\</IntDir></PropertyGroup>
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)build\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)build\obj\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -275,7 +278,9 @@
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
   <Target Name="CopyGameSettings" AfterTargets="Build">
-    <ItemGroup><GameSettings Include="Config.json;Controls.json;Levels.json;Visuals.json;Logging.json" /></ItemGroup>
-    <Copy SourceFiles="@(GameSettings)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <GameSettings Include="src\configs\Config.json;src\configs\Controls.json;src\configs\Levels.json;src\configs\Visuals.json;src\configs\Logging.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GameSettings)" DestinationFolder="$(OutDir)src\configs\" SkipUnchangedFiles="true" />
   </Target>
 </Project>

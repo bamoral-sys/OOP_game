@@ -78,7 +78,7 @@
     <ClCompile Include="src\code\LevelGeneration.cpp">
       <Filter>Levels</Filter>
     </ClCompile>
-    <ClCompile Include="src\code\OOP.cpp">
+    <ClCompile Include="src\main.cpp">
       <Filter>Application</Filter>
     </ClCompile>
     <ClCompile Include="src\code\OverloadStatus.cpp">
@@ -340,19 +340,19 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Config.json">
+    <None Include="src\configs\Config.json">
       <Filter>Configuration Files</Filter>
     </None>
-    <None Include="Controls.json">
+    <None Include="src\configs\Controls.json">
       <Filter>Configuration Files</Filter>
     </None>
-    <None Include="Levels.json">
+    <None Include="src\configs\Levels.json">
       <Filter>Configuration Files</Filter>
     </None>
-    <None Include="Visuals.json">
+    <None Include="src\configs\Visuals.json">
       <Filter>Configuration Files</Filter>
     </None>
-    <None Include="Logging.json">
+    <None Include="src\configs\Logging.json">
       <Filter>Configuration Files</Filter>
     </None>
   </ItemGroup>

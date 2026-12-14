@@ -1,4 +1,4 @@
-#include "../headers/Application.h"
+#include "headers/Application.h"
 
 int main()
 {
