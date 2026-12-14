@@ -50,7 +50,7 @@
     "computerSeed": null,
     "energyPerTurn": 5,
     "experiencePerKill": 100,
-    "turnDelayMs": 10
+    "turnDelayMs": 20
   },
   "player": {
     "visionDistance":  10

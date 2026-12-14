@@ -1,20 +1,14 @@
-#ifndef OOP_CONSOLERENDERER_H
-#define OOP_CONSOLERENDERER_H
-#include "Game.h"
-#include "ConsoleUi.h"
-#include <string>
+#ifndef OOP_CONSOLE_RENDERER_H
+#define OOP_CONSOLE_RENDERER_H
+#include "RendererCore.h"
+#include "Config.h"
 
-class ConsoleRenderer{
+template<class Palette>
+class ConsoleRenderer : public RendererCore {
 public:
-	ViewLayout render(const Game& game, ActionResult lastAction,
-		std::optional<AbilityResult> abilityResult = {}, std::optional<Position> cursor = {},
-		const UiState& ui = {}) const;
-	ViewLayout renderAbilityChoice(const Game& game, bool rankReward) const;
-private:
-	short cellColor(const GameState& state, Position position, DisplayMode mode) const;
-	char cellSymbol(const GameState& state, Position position) const;
-	std::string message(ActionResult result, int experiencePerKill) const;
+    explicit ConsoleRenderer(const Config& config);
 };
 
-#endif // !OOP_CONSOLERENDERER_H
+#include "../code/ConsoleRenderer.tpp"
 
+#endif // OOP_CONSOLE_RENDERER_H

@@ -1,12 +1,11 @@
-#include "../headers/ConsoleRenderer.h"
-#include "../headers/Abilities.h"
+#include "../headers/RendererCore.h"
+#include "../headers/AbilityFactory.h"
 #include "../headers/ConsoleColors.h"
 #include <curses.h>
 #include <algorithm>
+#include <sstream>
 
-
-
-std::string ConsoleRenderer::message(ActionResult result, int experiencePerKill) const {
+std::string RendererCore::message(ActionResult result, int experiencePerKill) const {
 	switch (result) {
 	case ActionResult::Moved: return "Moved.";
 	case ActionResult::Attacked: return "Enemy attacked.";
@@ -32,6 +31,7 @@ const char* displayName(DisplayMode mode) {
 
 const char* abilityMessage(AbilityResult result) {
 	switch (result) {
+	case AbilityResult::TurnLimit: return "One ability per turn is allowed.";
 	case AbilityResult::Used: return "Ability used.";
 	case AbilityResult::NotEnoughEnergy: return "Not enough energy.";
 	case AbilityResult::InvalidTarget: return "Invalid target.";
@@ -43,7 +43,7 @@ const char* abilityMessage(AbilityResult result) {
 }
 }
 
-ViewLayout ConsoleRenderer::renderAbilityChoice(const Game& game, bool rankReward) const {
+ViewLayout RendererCore::renderAbilityChoice(const Battle& game, bool rankReward) const {
 	erase();
 	ViewLayout layout;
 	const auto writeLine = [](int row, const std::string& text) {
@@ -61,19 +61,24 @@ ViewLayout ConsoleRenderer::renderAbilityChoice(const Game& game, bool rankRewar
 		const auto ability = makeAbility(type, game.abilityConfig());
 		const int row = static_cast<int>(index) + 1;
 		const std::string label = std::to_string(index + 1)
-			+ (owned ? "  Upgrade " : "  Learn ") + std::string(ability->name())
+			+ (owned ? (game.upgradesDisabled() ? "  Skip (upgrades disabled) " : "  Upgrade ") : "  Learn ") + std::string(ability->name())
 			+ " (" + std::to_string(owned ? player.ability(*owned).energyCost() : ability->energyCost()) + " energy)";
 		writeLine(row, label);
 		if (row < LINES && COLS > 1) {
 			layout.abilityButtons.push_back({{0, row, std::min(COLS - 1, static_cast<int>(label.size())), 1}, index});
 		}
 	}
-	writeLine(5, "Click or press 1-4. Q: quit.");
+	writeLine(5, "Select ability. Menu/save/load are available.");
+    const auto statuses = statusLines(player);
+    writeLine(7, statuses.empty() ? "Statuses: none" : "Statuses");
+    for (std::size_t index = 0; index < statuses.size(); ++index) {
+        writeLine(8 + static_cast<int>(index), statuses[index]);
+    }
 	refresh();
 	return layout;
 }
 
-ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
+ViewLayout RendererCore::render(const Battle& game, ActionResult lastAction,
 	std::optional<AbilityResult> abilityResult, std::optional<Position> cursor, const UiState& ui) const {
 	erase();
 	ViewLayout layout;
@@ -86,10 +91,13 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 	const bool sidebar = COLS >= 76 && LINES >= 20;
 	constexpr int panelWidth = 30;
 	const auto& player = state.robot(state.playerId());
+	const auto statuses = statusLines(player);
+    const int statusRows = 1 + static_cast<int>(statuses.size());
+    const int panelRows = 9 + statusRows + static_cast<int>(player.abilityCount());
 	const int availableColumns = COLS - inventoryWidth - (sidebar ? panelWidth + 2 : 0);
-	const int availableRows = LINES - (sidebar ? 0 : 8 + static_cast<int>(player.abilityCount()));
+	const int availableRows = LINES - (sidebar ? 0 : panelRows + 1);
 	if (availableColumns < cellSize || availableRows < cellSize) {
-		mvaddnstr(0, 0, "Terminal too small. Q: exit.", std::max(0, COLS - 1));
+		mvaddnstr(0, 0, "Terminal too small. Use menu key.", std::max(0, COLS - 1));
 		refresh();
 		return layout;
 	}
@@ -109,11 +117,21 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 	for (int y = 0; y < visibleHeight; ++y) {
 		for (int x = 0; x < visibleWidth; ++x) {
 			const Position position(cameraX + x, cameraY + y);
-			const auto pair = cellColor(state, position, ui.display);
+			auto pair = cellColor(state, position, ui.display);
+            char displaySymbol = cellSymbol(state, position);
+            if (ui.display == DisplayMode::StatusCells && state.isVisibleToPlayer(position)
+                && state.field().cellAt(position).hasStatuses() && !state.robotAt(position) && !state.factoryAt(position)
+                && styles_[3].count('!')) displaySymbol = '!';
+            const auto& palette = styles_.at(static_cast<std::size_t>(ui.display));
+            const auto style = palette.find(displaySymbol);
+            if (style != palette.end()) {
+                displaySymbol = style->second.symbol;
+                pair = static_cast<short>(16 + style->second.color);
+            }
 			const auto color = has_colors() ? COLOR_PAIR(pair)
 				: (ui.display != DisplayMode::Standard && pair != ConsoleColors::Neutral ? A_BOLD : A_NORMAL);
 			const auto highlight = cursor && *cursor == position ? A_REVERSE : A_NORMAL;
-			const auto symbol = static_cast<chtype>(cellSymbol(state, position)) | color | highlight;
+			const auto symbol = static_cast<chtype>(displaySymbol) | color | highlight;
 			for (int dy = 0; dy < cellSize; ++dy) {
 				for (int dx = 0; dx < cellSize; ++dx) {
 					mvaddch(layout.map.y + y * cellSize + dy, layout.map.x + x * cellSize + dx, symbol);
@@ -126,11 +144,11 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 	};
 	const Inventory* inventory = player.inventory();
 	const std::size_t firstItem = ui.inventoryPage * inventoryPageSize;
-	writeInventoryLine(0, ui.choosingItem ? "Choose item 1-9" : "Inventory (I)");
+	writeInventoryLine(0, ui.choosingItem ? "Choose item slot" : "Inventory");
 	if (!inventory || inventory->size() == 0) {
 		writeInventoryLine(1, "(empty)");
 	} else {
-		writeInventoryLine(1, "Page " + std::to_string(ui.inventoryPage + 1) + " [ / ]");
+		writeInventoryLine(1, "Page " + std::to_string(ui.inventoryPage + 1));
 		for (std::size_t slot = 0; slot < inventoryPageSize && firstItem + slot < inventory->size(); ++slot) {
 			const int row = static_cast<int>(slot) + 2;
 			if (row >= LINES) break;
@@ -145,7 +163,7 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 	const int panelY = sidebar ? 0 : visibleHeight * cellSize;
 	const auto writeLine = [&](int line, const std::string& text) {
 		const int row = panelY + line;
-		if (row < LINES) {
+		if (row < LINES - 1) {
 			mvaddnstr(row, panelX, text.c_str(), std::max(0, COLS - panelX - 1));
 		}
 	};
@@ -153,17 +171,15 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 		+ " | Energy " + std::to_string(player.energy()) + "/" + std::to_string(player.maxEnergy()));
 	writeLine(1, "Attack " + std::to_string(player.attack()) + " | Rank " + std::to_string(player.rank()));
 	writeLine(2, "XP " + std::to_string(player.experience()) + "/" + std::to_string(player.experienceToNextRank()));
-	writeLine(3, "Position " + std::to_string(playerPosition.x()) + ", " + std::to_string(playerPosition.y())
+    int line = 3;
+    writeLine(line++, statuses.empty() ? "Statuses: none" : "Statuses");
+    for (const auto& status : statuses) writeLine(line++, status);
+	writeLine(line++, "Position " + std::to_string(playerPosition.x()) + ", " + std::to_string(playerPosition.y())
 		+ " | View " + std::to_string(visibleWidth) + "x" + std::to_string(visibleHeight));
-	writeLine(4, sidebar ? "Arrows/WASD: move or interact" : "WASD/arrows: move | Space: wait | Q: quit");
-	if (sidebar) {
-		writeLine(5, "Space: wait | Q/Esc: quit");
-		writeLine(7, "@ player | E enemy | A ally");
-		writeLine(8, "Z factory | # wall | ? unknown");
-		writeLine(9, "` rough | ~ harder | $ hardest");
-	}
-	writeLine(sidebar ? 10 : 5, std::string("V: ") + displayName(ui.display));
-	const int firstAbilityRow = sidebar ? 11 : 6;
+	writeLine(line++, movementHelp_);
+    writeLine(line++, sessionHelp_);
+	writeLine(line++, std::string("View: ") + displayName(ui.display));
+	const int firstAbilityRow = line;
 	for (std::size_t index = 0; index < player.abilityCount(); ++index) {
 		const IAbility& ability = player.ability(index);
 		const int line = firstAbilityRow + static_cast<int>(index);
@@ -181,7 +197,7 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 	} else {
 		writeLine(messageRow, abilityResult ? abilityMessage(*abilityResult) : message(lastAction, state.experiencePerKill()));
 	}
-	if (cursor) writeLine(messageRow + 1, "Click/Enter: target. Esc: cancel.");
+	if (cursor) writeLine(messageRow + 1, "Confirm target or cancel selection.");
 	if (game.status() == GameStatus::Victory) {
 		writeLine(messageRow + 1, "VICTORY! Press any key.");
 	} else if (game.status() == GameStatus::Defeat) {
@@ -191,7 +207,26 @@ ViewLayout ConsoleRenderer::render(const Game& game, ActionResult lastAction,
 	return layout;
 }
 
-short ConsoleRenderer::cellColor(const GameState& state, Position position, DisplayMode mode) const {
+std::vector<std::string> RendererCore::statusLines(const Robot& player) const {
+    std::vector<std::string> lines;
+    const int fire = player.statusAmount(StatusTypes::Fire);
+    const int slow = player.statusAmount(StatusTypes::Slow);
+    const int shield = player.statusAmount(StatusTypes::Shield);
+    const int overload = player.statusAmount(StatusTypes::Overload);
+    const int items = player.statusAmount(StatusTypes::ItemDrop);
+    if (fire > 0) lines.push_back("Fire: " + std::to_string(fire) + " turns");
+    if (slow > 0) lines.push_back("Slow: " + std::to_string(slow) + " turns");
+    if (shield > 0) lines.push_back("Shield: " + std::to_string(shield) + " HP");
+    if (overload > 0) lines.push_back("Overload: " + std::to_string(overload) + " charges");
+    if (items > 0) lines.push_back("Item drop: " + std::to_string(items) + " units");
+    if (player.attackBonusTurns() > 0) {
+        lines.push_back("Attack +" + std::to_string(player.attackBonus())
+            + ": " + std::to_string(player.attackBonusTurns()) + " turns");
+    }
+    return lines;
+}
+
+short RendererCore::cellColor(const GameState& state, Position position, DisplayMode mode) const {
 	const bool visible = state.isVisibleToPlayer(position);
 	if (mode == DisplayMode::Walls) {
 		return state.isWallKnown(position) || (visible && !state.field().isPassable(position))
@@ -222,7 +257,7 @@ short ConsoleRenderer::cellColor(const GameState& state, Position position, Disp
 	}
 }
 
-char ConsoleRenderer::cellSymbol(
+char RendererCore::cellSymbol(
 	const GameState& state, Position position) const
 {
 	// Сначала проверяем знания игрока.
@@ -239,7 +274,7 @@ char ConsoleRenderer::cellSymbol(
 	}
 
 	if (state.factoryAt(position)) {
-		return 'Z';
+		return state.factory(*state.factoryAt(position)).team() == player.team() ? 'z' : 'Z';
 	}
 
 	switch (state.field().cellAt(position).type()) {
@@ -250,4 +285,34 @@ char ConsoleRenderer::cellSymbol(
 	case CellType::Hardest: return '$';
 	default: return '#';
 	}
+}
+
+void RendererCore::notice(const std::string& text) const {
+    if (LINES > 0) mvaddnstr(LINES - 1, 0, text.c_str(), std::max(0, COLS - 1));
+    refresh();
+}
+
+void RendererCore::menu(const std::string& title, const std::vector<std::string>& choices, int selected, const std::string& message) const {
+    erase();
+    mvaddnstr(1, 2, title.c_str(), std::max(0, COLS - 3));
+    for (std::size_t i = 0; i < choices.size(); ++i) {
+        if (static_cast<int>(i) + 3 >= LINES) break;
+        if (static_cast<int>(i) == selected) attron(A_REVERSE);
+        mvaddnstr(static_cast<int>(i) + 3, 2, choices[i].c_str(), std::max(0, COLS - 3));
+        if (static_cast<int>(i) == selected) attroff(A_REVERSE);
+    }
+    int row = static_cast<int>(choices.size()) + 5;
+    std::istringstream instructions(message);
+    std::string line;
+    const auto width = static_cast<std::size_t>(std::max(1, COLS - 4));
+    while (std::getline(instructions, line) && row < LINES) {
+        if (line.empty()) {
+            ++row;
+            continue;
+        }
+        for (std::size_t offset = 0; offset < line.size() && row < LINES; offset += width) {
+            mvaddnstr(row++, 2, line.c_str() + offset, static_cast<int>(width));
+        }
+    }
+    refresh();
 }

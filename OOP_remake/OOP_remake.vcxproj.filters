@@ -1,143 +1,359 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
+    <Filter Include="Abilities" />
+    <Filter Include="Application" />
+    <Filter Include="Common" />
+    <Filter Include="Configuration" />
+    <Filter Include="Configuration Files" />
+    <Filter Include="Console" />
+    <Filter Include="Effects" />
+    <Filter Include="Entities" />
+    <Filter Include="Game" />
+    <Filter Include="Levels" />
+    <Filter Include="Logging" />
+    <Filter Include="Persistence" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\code\Abilities.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\Statuses.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\Inventory.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\ConsoleUi.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClInclude Include="src\headers\Abilities.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\Statuses.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\Inventory.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\ConsoleUi.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\IAbility.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClCompile Include="src\code\ConsoleSession.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\LevelBuilder.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\code\AbilityFactory.cpp">
+      <Filter>Abilities</Filter>
     </ClCompile>
     <ClCompile Include="src\code\Application.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Application</Filter>
     </ClCompile>
-    <ClCompile Include="Factory.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\code\AreaStrikeAbility.cpp">
+      <Filter>Abilities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Battle.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\BurnStatus.cpp">
+      <Filter>Effects</Filter>
     </ClCompile>
     <ClCompile Include="src\code\Cell.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\ConsoleInput.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\ConsoleRenderer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\Field.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\Game.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\GameState.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\OOP.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\Position.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\code\Robot.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Entities</Filter>
     </ClCompile>
     <ClCompile Include="src\code\Config.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Configuration</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ConsoleInput.cpp">
+      <Filter>Console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ConsoleSession.cpp">
+      <Filter>Console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ConsoleUi.cpp">
+      <Filter>Console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Factory.cpp">
+      <Filter>Entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Field.cpp">
+      <Filter>Entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\FixedLevels.cpp">
+      <Filter>Levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\GameState.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\HealAbility.cpp">
+      <Filter>Abilities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\IAbility.cpp">
+      <Filter>Abilities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Inventory.cpp">
+      <Filter>Entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Item.cpp">
+      <Filter>Entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ItemDropStatus.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\LevelBuilder.cpp">
+      <Filter>Levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\LevelGeneration.cpp">
+      <Filter>Levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\OverloadStatus.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Position.cpp">
+      <Filter>Entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\RangedStrikeAbility.cpp">
+      <Filter>Abilities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\RendererCore.cpp">
+      <Filter>Console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\Robot.cpp">
+      <Filter>Entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\SaveCodec.cpp">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\SaveRepository.cpp">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\SaveValidation.cpp">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ScreenRect.cpp">
+      <Filter>Console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ShieldStatus.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\SlowStatus.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\SplitLogFiles.cpp">
+      <Filter>Logging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\StatusSpec.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\TeleportAbility.cpp">
+      <Filter>Abilities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\ViewLayout.cpp">
+      <Filter>Console</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\headers\ConsoleSession.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\code\ConsoleRenderer.tpp">
+      <Filter>Console</Filter>
     </ClInclude>
-    <ClInclude Include="src\headers\LevelBuilder.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\code\Game.tpp">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\Logger.tpp">
+      <Filter>Logging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\AbilityConfig.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\AbilityFactory.h">
+      <Filter>Abilities</Filter>
     </ClInclude>
     <ClInclude Include="src\headers\Application.h">
-      <Filter>Header Files</Filter>
+      <Filter>Application</Filter>
     </ClInclude>
-    <ClInclude Include="Factory.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\headers\AreaStrikeAbility.h">
+      <Filter>Abilities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\AreaStrikeConfig.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Battle.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\BurnStatus.h">
+      <Filter>Effects</Filter>
     </ClInclude>
     <ClInclude Include="src\headers\Cell.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\CellTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\ConsoleInput.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\ConsoleRenderer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\Field.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\Game.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\GameState.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\GameTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\Position.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\RankStats.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\headers\Robot.h">
-      <Filter>Header Files</Filter>
+      <Filter>Entities</Filter>
     </ClInclude>
     <ClInclude Include="src\headers\Config.h">
-      <Filter>Header Files</Filter>
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ConsoleColors.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ConsoleInput.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ConsoleRenderer.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ConsoleSession.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ConsoleUi.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\DifficultyRules.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\EndlessLevels.h">
+      <Filter>Levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Factory.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Factory_config.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Field.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Field_config.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\FilePalette.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\FixedLevels.h">
+      <Filter>Levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Game.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Game_config.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\GameState.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\GameTypes.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\HealAbility.h">
+      <Filter>Abilities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\HealConfig.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\IAbility.h">
+      <Filter>Abilities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\IEventLog.h">
+      <Filter>Logging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\IGame.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\InputEvent.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Inventory.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\IStatus.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Item.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ItemDropStatus.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\LevelBuilder.h">
+      <Filter>Levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\LevelGeneration.h">
+      <Filter>Levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Logger.h">
+      <Filter>Logging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\LogSettings.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\OverloadStatus.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Player_config.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Position.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\RandomLevels.h">
+      <Filter>Levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\RangedStrikeAbility.h">
+      <Filter>Abilities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\RangedStrikeConfig.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\RankStats.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\RendererCore.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Robot.h">
+      <Filter>Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SaveCodec.h">
+      <Filter>Persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SaveRepository.h">
+      <Filter>Persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SaveValidation.h">
+      <Filter>Persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ScreenRect.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Settings.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ShieldStatus.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SingleLogFile.h">
+      <Filter>Logging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SlotButton.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SlowStatus.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\Spawn_config.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\SplitLogFiles.h">
+      <Filter>Logging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\StandardPalette.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\StatusSpec.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\TeleportAbility.h">
+      <Filter>Abilities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\TeleportConfig.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\UiState.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\ViewLayout.h">
+      <Filter>Console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\headers\VisualStyle.h">
+      <Filter>Configuration</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Config.json">
-      <Filter>Resource Files</Filter>
+    <None Include="src\configs\Config.json">
+      <Filter>Configuration Files</Filter>
+    </None>
+    <None Include="src\configs\Controls.json">
+      <Filter>Configuration Files</Filter>
+    </None>
+    <None Include="src\configs\Levels.json">
+      <Filter>Configuration Files</Filter>
+    </None>
+    <None Include="src\configs\Visuals.json">
+      <Filter>Configuration Files</Filter>
+    </None>
+    <None Include="src\configs\Logging.json">
+      <Filter>Configuration Files</Filter>
     </None>
   </ItemGroup>
 </Project>

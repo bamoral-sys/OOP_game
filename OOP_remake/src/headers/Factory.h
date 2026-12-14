@@ -29,9 +29,9 @@ public:
 	void takeDamage(int amount);
 	FactoryActionResult spawnRobot(GameState& state, const Position& posOfFactory, const Config &config);
 	FactoryActionResult tick(GameState& state, const Position& position, const Config& config);
-	
 
 private:
+    friend class SaveCodec;
 	int ticksToSpawn_;
 	int size_ = 2;
 	int robotRank_;

@@ -19,50 +19,122 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\code\AbilityFactory.cpp" />
+    <ClCompile Include="src\code\Application.cpp" />
+    <ClCompile Include="src\code\AreaStrikeAbility.cpp" />
+    <ClCompile Include="src\code\Battle.cpp" />
+    <ClCompile Include="src\code\BurnStatus.cpp" />
+    <ClCompile Include="src\code\Cell.cpp" />
+    <ClCompile Include="src\code\Config.cpp" />
+    <ClCompile Include="src\code\ConsoleInput.cpp" />
     <ClCompile Include="src\code\ConsoleSession.cpp" />
-    <ClCompile Include="src\code\Abilities.cpp" />
-    <ClCompile Include="src\code\Statuses.cpp" />
-    <ClCompile Include="src\code\Inventory.cpp" />
     <ClCompile Include="src\code\ConsoleUi.cpp" />
     <ClCompile Include="src\code\Factory.cpp" />
-    <ClCompile Include="src\code\LevelBuilder.cpp" />
-    <ClCompile Include="src\code\Config.cpp" />
-    <ClCompile Include="src\code\Application.cpp" />
-    <ClCompile Include="src\code\Cell.cpp" />
-    <ClCompile Include="src\code\ConsoleInput.cpp" />
-    <ClCompile Include="src\code\ConsoleRenderer.cpp" />
     <ClCompile Include="src\code\Field.cpp" />
-    <ClCompile Include="src\code\Game.cpp" />
+    <ClCompile Include="src\code\FixedLevels.cpp" />
     <ClCompile Include="src\code\GameState.cpp" />
-    <ClCompile Include="src\code\OOP.cpp" />
+    <ClCompile Include="src\code\HealAbility.cpp" />
+    <ClCompile Include="src\code\IAbility.cpp" />
+    <ClCompile Include="src\code\Inventory.cpp" />
+    <ClCompile Include="src\code\Item.cpp" />
+    <ClCompile Include="src\code\ItemDropStatus.cpp" />
+    <ClCompile Include="src\code\LevelBuilder.cpp" />
+    <ClCompile Include="src\code\LevelGeneration.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\code\OverloadStatus.cpp" />
     <ClCompile Include="src\code\Position.cpp" />
+    <ClCompile Include="src\code\RangedStrikeAbility.cpp" />
+    <ClCompile Include="src\code\RendererCore.cpp" />
     <ClCompile Include="src\code\Robot.cpp" />
+    <ClCompile Include="src\code\SaveCodec.cpp" />
+    <ClCompile Include="src\code\SaveRepository.cpp" />
+    <ClCompile Include="src\code\SaveValidation.cpp" />
+    <ClCompile Include="src\code\ScreenRect.cpp" />
+    <ClCompile Include="src\code\ShieldStatus.cpp" />
+    <ClCompile Include="src\code\SlowStatus.cpp" />
+    <ClCompile Include="src\code\SplitLogFiles.cpp" />
+    <ClCompile Include="src\code\StatusSpec.cpp" />
+    <ClCompile Include="src\code\TeleportAbility.cpp" />
+    <ClCompile Include="src\code\ViewLayout.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\headers\ConsoleColors.h" />
-    <ClInclude Include="src\headers\ConsoleSession.h" />
-    <ClInclude Include="src\headers\Factory.h" />
-    <ClInclude Include="src\headers\IAbility.h" />
-    <ClInclude Include="src\headers\Abilities.h" />
-    <ClInclude Include="src\headers\Statuses.h" />
-    <ClInclude Include="src\headers\Inventory.h" />
-    <ClInclude Include="src\headers\ConsoleUi.h" />
-    <ClInclude Include="src\headers\LevelBuilder.h" />
-    <ClInclude Include="src\headers\Config.h" />
+    <ClInclude Include="src\code\ConsoleRenderer.tpp" />
+    <ClInclude Include="src\code\Game.tpp" />
+    <ClInclude Include="src\code\Logger.tpp" />
+    <ClInclude Include="src\headers\AbilityConfig.h" />
+    <ClInclude Include="src\headers\AbilityFactory.h" />
     <ClInclude Include="src\headers\Application.h" />
+    <ClInclude Include="src\headers\AreaStrikeAbility.h" />
+    <ClInclude Include="src\headers\AreaStrikeConfig.h" />
+    <ClInclude Include="src\headers\Battle.h" />
+    <ClInclude Include="src\headers\BurnStatus.h" />
     <ClInclude Include="src\headers\Cell.h" />
+    <ClInclude Include="src\headers\Config.h" />
+    <ClInclude Include="src\headers\ConsoleColors.h" />
     <ClInclude Include="src\headers\ConsoleInput.h" />
     <ClInclude Include="src\headers\ConsoleRenderer.h" />
+    <ClInclude Include="src\headers\ConsoleSession.h" />
+    <ClInclude Include="src\headers\ConsoleUi.h" />
+    <ClInclude Include="src\headers\DifficultyRules.h" />
+    <ClInclude Include="src\headers\EndlessLevels.h" />
+    <ClInclude Include="src\headers\Factory.h" />
+    <ClInclude Include="src\headers\Factory_config.h" />
     <ClInclude Include="src\headers\Field.h" />
+    <ClInclude Include="src\headers\Field_config.h" />
+    <ClInclude Include="src\headers\FilePalette.h" />
+    <ClInclude Include="src\headers\FixedLevels.h" />
     <ClInclude Include="src\headers\Game.h" />
+    <ClInclude Include="src\headers\Game_config.h" />
     <ClInclude Include="src\headers\GameState.h" />
     <ClInclude Include="src\headers\GameTypes.h" />
+    <ClInclude Include="src\headers\HealAbility.h" />
+    <ClInclude Include="src\headers\HealConfig.h" />
+    <ClInclude Include="src\headers\IAbility.h" />
+    <ClInclude Include="src\headers\IEventLog.h" />
+    <ClInclude Include="src\headers\IGame.h" />
+    <ClInclude Include="src\headers\InputEvent.h" />
+    <ClInclude Include="src\headers\Inventory.h" />
+    <ClInclude Include="src\headers\IStatus.h" />
+    <ClInclude Include="src\headers\Item.h" />
+    <ClInclude Include="src\headers\ItemDropStatus.h" />
+    <ClInclude Include="src\headers\LevelBuilder.h" />
+    <ClInclude Include="src\headers\LevelGeneration.h" />
+    <ClInclude Include="src\headers\Logger.h" />
+    <ClInclude Include="src\headers\LogSettings.h" />
+    <ClInclude Include="src\headers\OverloadStatus.h" />
+    <ClInclude Include="src\headers\Player_config.h" />
     <ClInclude Include="src\headers\Position.h" />
+    <ClInclude Include="src\headers\RandomLevels.h" />
+    <ClInclude Include="src\headers\RangedStrikeAbility.h" />
+    <ClInclude Include="src\headers\RangedStrikeConfig.h" />
     <ClInclude Include="src\headers\RankStats.h" />
+    <ClInclude Include="src\headers\RendererCore.h" />
     <ClInclude Include="src\headers\Robot.h" />
+    <ClInclude Include="src\headers\SaveCodec.h" />
+    <ClInclude Include="src\headers\SaveRepository.h" />
+    <ClInclude Include="src\headers\SaveValidation.h" />
+    <ClInclude Include="src\headers\ScreenRect.h" />
+    <ClInclude Include="src\headers\Settings.h" />
+    <ClInclude Include="src\headers\ShieldStatus.h" />
+    <ClInclude Include="src\headers\SingleLogFile.h" />
+    <ClInclude Include="src\headers\SlotButton.h" />
+    <ClInclude Include="src\headers\SlowStatus.h" />
+    <ClInclude Include="src\headers\Spawn_config.h" />
+    <ClInclude Include="src\headers\SplitLogFiles.h" />
+    <ClInclude Include="src\headers\StandardPalette.h" />
+    <ClInclude Include="src\headers\StatusSpec.h" />
+    <ClInclude Include="src\headers\TeleportAbility.h" />
+    <ClInclude Include="src\headers\TeleportConfig.h" />
+    <ClInclude Include="src\headers\UiState.h" />
+    <ClInclude Include="src\headers\ViewLayout.h" />
+    <ClInclude Include="src\headers\VisualStyle.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Config.json" />
+    <None Include="src\configs\Config.json" />
+    <None Include="src\configs\Controls.json" />
+    <None Include="src\configs\Levels.json" />
+    <None Include="src\configs\Visuals.json" />
+    <None Include="src\configs\Logging.json" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -116,19 +188,25 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)build\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)build\obj\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)third_party;C:\Users\motor\source\repos\OOP_remake\OOP_remake\pdcurses</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)third_party;$(ProjectDir)pdcurses</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
+      <IgnoreSpecificDefaultLibraries>LIBCMT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\motor\source\repos\OOP_remake\OOP_remake\pdcurses</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)pdcurses</AdditionalLibraryDirectories>
       <AdditionalDependencies>pdcurses.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
@@ -138,18 +216,20 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)third_party;C:\Users\motor\source\repos\OOP_remake\OOP_remake\pdcurses</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)third_party;$(ProjectDir)pdcurses</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
+      <IgnoreSpecificDefaultLibraries>LIBCMT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\motor\source\repos\OOP_remake\OOP_remake\pdcurses</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)pdcurses</AdditionalLibraryDirectories>
       <AdditionalDependencies>pdcurses.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
@@ -159,13 +239,15 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NOMINMAX;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
+      <IgnoreSpecificDefaultLibraries>LIBCMT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Manifest>
@@ -175,15 +257,17 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NOMINMAX;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
+      <IgnoreSpecificDefaultLibraries>LIBCMT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Manifest>
@@ -193,4 +277,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <Target Name="CopyGameSettings" AfterTargets="Build">
+    <ItemGroup>
+      <GameSettings Include="src\configs\Config.json;src\configs\Controls.json;src\configs\Levels.json;src\configs\Visuals.json;src\configs\Logging.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GameSettings)" DestinationFolder="$(OutDir)src\configs\" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

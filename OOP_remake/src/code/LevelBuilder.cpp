@@ -1,3 +1,4 @@
+#include "../headers/AbilityFactory.h"
 #include "../headers/LevelBuilder.h"
 #include "../headers/Config.h"
 #include <algorithm>
@@ -68,7 +69,7 @@ void LevelBuilder::spawnRobots(GameState& state, const Config& config) const {
 
 	for (int count = 0; count < spawn.hostile_count; ++count) {
 		const RobotId id = state.createRobot(Team::Enemies, spawn.hostile_rank,
-			config.getStats(spawn.hostile_stats), positions[index++]);
+			config.enemyStats(spawn.hostile_stats), positions[index++]);
 		const auto type = std::bernoulli_distribution{}(generator)
 			? AbilityType::Heal : AbilityType::Teleport;
 		state.robot(id).addAbility(makeAbility(type, config.getAbilities()));

@@ -2,7 +2,6 @@
 #define OOP_POSITION_H
 #include "GameTypes.h"
 
-
 class Position {
 public:
 	Position(int x, int y) : x_(x), y_(y) {}

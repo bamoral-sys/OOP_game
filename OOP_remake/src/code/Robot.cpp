@@ -1,4 +1,6 @@
 #include "../headers/Robot.h"
+#include "../headers/ShieldStatus.h"
+#include "../headers/OverloadStatus.h"
 #include "../headers/RankStats.h"
 
 #include <stdexcept>
@@ -36,7 +38,6 @@ Robot::Robot(Team team, int rank,
 	energy_ = maxEnergy_;
 	experience_ = 0;
 
-
 }
 
 void Robot::set_team(Team team) {
@@ -70,7 +71,6 @@ void Robot::set_experience_to_next(int experienceToNext) {
 	}
 	experienceToNextRank_ = experienceToNext;
 }
-
 
 void Robot::set_attack(int attack) {
 	if (attack <= 0) {
@@ -192,7 +192,7 @@ std::optional<std::size_t> Robot::abilityIndex(AbilityType type) const {
 bool Robot::upgradeAbility(AbilityType type) {
 	const auto index = abilityIndex(type);
 	if (!index) return false;
-	abilities_[*index]->upgrade();
+	abilities_[*index]->applyUpgrade();
 	return true;
 }
 
@@ -200,6 +200,16 @@ bool Robot::hasStatus(StatusTypes type) const {
 	return std::any_of(statuses_.begin(), statuses_.end(), [type](const auto& status) {
 		return status->type() == type && !status->expired();
 	});
+}
+
+int Robot::statusAmount(StatusTypes type) const {
+    int total = 0;
+    for (const auto& status : statuses_) {
+        if (status->type() == type && !status->expired()) {
+            total += std::min(status->amount(), std::numeric_limits<int>::max() - total);
+        }
+    }
+    return total;
 }
 
 void Robot::addStatus(std::unique_ptr<IStatus> status) {
@@ -255,4 +265,15 @@ AbilityResult Robot::useAbility(std::size_t index,
 	}
 
 	return abilities_[index]->use(state, actor, target);
+}
+
+void Robot::prepareNextLevel(bool keepStatuses) {
+    energy_ = maxEnergy_;
+    howLongStands_ = 0;
+    if (!keepStatuses) {
+        statuses_.clear();
+        movementSlowed_ = false;
+        attackBonus_ = 0;
+        attackBonusTurns_ = 0;
+    }
 }

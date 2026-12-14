@@ -2,67 +2,30 @@
 #define OOP_CONFIG_H
 
 #include "GameTypes.h"
+#include "Settings.h"
+#include <map>
 #include "RankStats.h"
-#include "Abilities.h"
+#include "AbilityConfig.h"
+#include "LogSettings.h"
+#include "VisualStyle.h"
 #include <optional>
 #include <random>
 #include <string>
 #include <vector>
 #include <nlohmann/json.hpp>
 
-struct Field_config {
-	int field_width{};
-	int field_height{};
-	int field_max_height{};
-	int field_max_width{};
-	int field_min_height{};
-	int field_min_width{};
-	int field_wall_percent{};
-	std::vector<int> field_hard_percent{};
-	std::optional<unsigned int> seed{};
-};
-
-struct Spawn_config {
-	std::optional<unsigned int> seed{};
-
-	int player_rank{};
-	StatsType player_stats{};
-	
-	int allies_count{};
-	int allies_rank{};
-	StatsType ally_stats{};
-
-	int hostile_count{};
-	int hostile_rank{};
-	StatsType hostile_stats{};
-};
-
-struct Factory_config {
-	std::optional<unsigned int> seed{};
-	int allies_count = 0;
-	int hostile_count = 0;
-	int health = 100;
-	int ticks_to_spawn = 5;
-	int size = 2;
-	int robot_rank = 1;
-	StatsType stats = StatsType::Standart;
-};
-
-struct Game_config {
-	std::optional<unsigned int> seed{};
-	int energy_per_turn{};
-	int exp_per_kill{};
-	int turn_delay{};
-};
-struct Player_config {
-	int visionDistance{};
-};
+#include "Field_config.h"
+#include "Spawn_config.h"
+#include "Factory_config.h"
+#include "Game_config.h"
+#include "Player_config.h"
 
 class Config {
 public:
-	explicit Config(const std::string& path) { read_config(path); }
+	explicit Config(const char* path) : Config(std::string(path)) {}
+    explicit Config(const std::string& path);
 	const std::vector<RankStats>& getStats(StatsType type) const;
-	static unsigned int resolveSeed(const std::optional<unsigned int>& seed) { return seed ? *seed : std::random_device{}(); }
+	static unsigned int resolveSeed(const std::optional<unsigned int>& seed);
 
 	const Field_config& getField() const {return field_; }
 	const Spawn_config& getSpawn() const {return spawn_;}
@@ -71,7 +34,30 @@ public:
 	const Player_config& getPlayer() const { return player_; }
 	const AbilityConfig& getAbilities() const { return abilities_; }
 
+    explicit Config(const nlohmann::json& data);
+    std::vector<RankStats> enemyStats(StatsType type) const;
+    const nlohmann::json& source() const { return source_; }
+    Config forLevel(std::size_t index, Difficulty difficulty, unsigned int seed) const;
+    void readControls(const std::string& path);
+    void readVisuals(const std::string& path);
+    void readLevels(const std::string& path);
+    void restoreLevels(const nlohmann::json& levels);
+    void readLogging(const std::string& path);
+    const std::map<std::string, std::string>& controls() const { return controls_; }
+    const VisualStyles& visuals() const { return visuals_; }
+    const nlohmann::json& levels() const { return levels_; }
+    const LogSettings& logging() const { return logging_; }
+    const std::vector<std::string>& warnings() const { return warnings_; }
+    std::string menuHelp(bool mainMenu) const;
 private:
+    int enemyBonus_ = 0;
+    nlohmann::json source_;
+    std::map<std::string, std::string> controls_;
+    VisualStyles visuals_{};
+    nlohmann::json levels_ = nlohmann::json::array();
+    LogSettings logging_;
+    std::vector<std::string> warnings_;
+
 	void read_config(const std::string& path);
 
 	void validate_data(const nlohmann::json& data);
@@ -93,6 +79,5 @@ private:
 	std::vector<RankStats> standart_stats_{};
 	std::vector<RankStats> player_stats_{};
 };
-
 
 #endif // OOP_CONFIG_H

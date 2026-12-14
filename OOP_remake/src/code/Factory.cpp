@@ -1,3 +1,4 @@
+#include "../headers/AbilityFactory.h"
 #include "../headers/Factory.h"
 #include "../headers/GameState.h"
 #include <algorithm>
@@ -9,6 +10,7 @@ Factory::Factory(int health, int ticks_to_spawn, int size, int robotRank, StatsT
 		throw std::invalid_argument("size cant be negative");
 	}
 	size_ = size;
+    health_ = 0;
 
 	setTicksToSpawn(ticks_to_spawn);
 	setMaxHealth(health);
@@ -35,7 +37,7 @@ FactoryActionResult Factory::spawnRobot(GameState& state, const Position& posOfF
 	if (availablePoses.size()) {
 		std::mt19937 generator(Config::resolveSeed(config.getFactory().seed));
 		std::shuffle(availablePoses.begin(), availablePoses.end(), generator);
-		const RobotId id = state.createRobot(team_, robotRank_, config.getStats(type_), availablePoses.front());
+		const RobotId id = state.createRobot(team_, robotRank_, (team_ == Team::Enemies ? config.enemyStats(type_) : config.getStats(type_)), availablePoses.front());
 		if (team_ == Team::Enemies) {
 			const auto type = std::bernoulli_distribution{}(generator)
 				? AbilityType::Heal : AbilityType::Teleport;
@@ -45,7 +47,6 @@ FactoryActionResult Factory::spawnRobot(GameState& state, const Position& posOfF
 	}
 	return FactoryActionResult::NoEffect;
 }
-
 
 bool Factory::availableToPlace(const GameState& state, const Position& whereToPlace) {
 	const auto& condidate = state.robotAt(whereToPlace);

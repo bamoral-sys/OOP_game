@@ -1,0 +1,202 @@
+{
+  "standard": {
+    "@": {
+      "symbol": "@",
+      "color": 4
+    },
+    "E": {
+      "symbol": "E",
+      "color": 1
+    },
+    "A": {
+      "symbol": "A",
+      "color": 4
+    },
+    "z": {
+      "symbol": "z",
+      "color": 4
+    },
+    "Z": {
+      "symbol": "Z",
+      "color": 1
+    },
+    "#": {
+      "symbol": "#",
+      "color": 7
+    },
+    "?": {
+      "symbol": "?",
+      "color": 7
+    },
+    ".": {
+      "symbol": ".",
+      "color": 7
+    },
+    "`": {
+      "symbol": "`",
+      "color": 2
+    },
+    "~": {
+      "symbol": "~",
+      "color": 3
+    },
+    "$": {
+      "symbol": "$",
+      "color": 3
+    },
+    "!": {
+      "symbol": "!",
+      "color": 6
+    }
+  },
+  "enemies": {
+    "@": {
+      "symbol": "@",
+      "color": 7
+    },
+    "E": {
+      "symbol": "E",
+      "color": 1
+    },
+    "A": {
+      "symbol": "A",
+      "color": 7
+    },
+    "z": {
+      "symbol": "z",
+      "color": 7
+    },
+    "Z": {
+      "symbol": "Z",
+      "color": 1
+    },
+    "#": {
+      "symbol": "#",
+      "color": 7
+    },
+    "?": {
+      "symbol": "?",
+      "color": 7
+    },
+    ".": {
+      "symbol": ".",
+      "color": 7
+    },
+    "`": {
+      "symbol": "`",
+      "color": 7
+    },
+    "~": {
+      "symbol": "~",
+      "color": 7
+    },
+    "$": {
+      "symbol": "$",
+      "color": 7
+    },
+    "!": {
+      "symbol": "!",
+      "color": 6
+    }
+  },
+  "walls": {
+    "@": {
+      "symbol": "@",
+      "color": 7
+    },
+    "E": {
+      "symbol": "E",
+      "color": 7
+    },
+    "A": {
+      "symbol": "A",
+      "color": 7
+    },
+    "z": {
+      "symbol": "z",
+      "color": 7
+    },
+    "Z": {
+      "symbol": "Z",
+      "color": 7
+    },
+    "#": {
+      "symbol": "#",
+      "color": 3
+    },
+    "?": {
+      "symbol": "?",
+      "color": 7
+    },
+    ".": {
+      "symbol": ".",
+      "color": 7
+    },
+    "`": {
+      "symbol": "`",
+      "color": 7
+    },
+    "~": {
+      "symbol": "~",
+      "color": 7
+    },
+    "$": {
+      "symbol": "$",
+      "color": 7
+    },
+    "!": {
+      "symbol": "!",
+      "color": 6
+    }
+  },
+  "statuses": {
+    "@": {
+      "symbol": "@",
+      "color": 7
+    },
+    "E": {
+      "symbol": "E",
+      "color": 7
+    },
+    "A": {
+      "symbol": "A",
+      "color": 7
+    },
+    "z": {
+      "symbol": "z",
+      "color": 7
+    },
+    "Z": {
+      "symbol": "Z",
+      "color": 7
+    },
+    "#": {
+      "symbol": "#",
+      "color": 7
+    },
+    "?": {
+      "symbol": "?",
+      "color": 7
+    },
+    ".": {
+      "symbol": ".",
+      "color": 7
+    },
+    "`": {
+      "symbol": "`",
+      "color": 7
+    },
+    "~": {
+      "symbol": "~",
+      "color": 7
+    },
+    "$": {
+      "symbol": "$",
+      "color": 7
+    },
+    "!": {
+      "symbol": "!",
+      "color": 6
+    }
+  }
+}
